@@ -735,7 +735,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js';
-import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js';
+import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js';
 
 const _app = initializeApp({
   apiKey:"AIzaSyDsGACnharH5ClBuiuiArJCTJa63lCL8tE",
@@ -755,21 +755,16 @@ const _ref = () => doc(_db,'codex','overlays');
 let _unsub = null, _ready = false;
 const sync = st => window._syncState && window._syncState(st);
 
-// En iPhone (app instalada en pantalla de inicio) los popups fallan: usar redirección
-const _standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+// Siempre ventana de Google (popup). La redirección no sirve aquí: el login de Firebase
+// vive en otro dominio y el iPhone (sobre todo desde la pantalla de inicio) pierde la sesión al volver.
 window._fbLogin = async () => {
-  const p = new GoogleAuthProvider();
-  try {
-    if (_standalone) return await signInWithRedirect(_auth, p);
-    await signInWithPopup(_auth, p);
-  } catch(e) {
+  try { await signInWithPopup(_auth, new GoogleAuthProvider()); }
+  catch(e) {
     console.warn('login error', e);
-    if (/popup|operation-not-supported|cancelled/.test(e.code||'')) {
-      try { await signInWithRedirect(_auth, p); } catch(e2) { console.warn(e2); }
-    } else if (window.showToast) window.showToast('⚠️ No se pudo iniciar sesión');
+    if (/popup-closed|cancelled-popup/.test(e.code||'')) return;
+    if (window.showToast) window.showToast(/popup-blocked/.test(e.code||'') ? '⚠️ El navegador bloqueó la ventana de Google: vuelve a pulsar «Entrar con Google»' : '⚠️ No se pudo iniciar sesión');
   }
 };
-getRedirectResult(_auth).catch(e => console.warn('redirect', e));
 
 // Escritura: solo se envían los registros modificados (no todo el documento),
 // así un móvil no pisa los cambios hechos desde el otro.
