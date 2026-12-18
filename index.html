@@ -407,12 +407,12 @@ body.searching #page-lib .hdr,body.searching #page-lib .pills-wrap{display:none}
 .rating-val{font-size:12px;color:var(--t3);font-weight:500;margin-bottom:10px}
 .note-lbl{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
 .note-field{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:var(--rs);padding:9px 11px;font-size:13px;color:var(--t1);outline:none;resize:none;min-height:64px;line-height:1.5;color-scheme:light dark}
-.note-field:focus{border-color:var(--gold)}
+.note-field:focus{border-color:var(--t3)}
 .note-field::placeholder{color:var(--t3)}
 .date-row{display:flex;align-items:center;gap:8px;margin-top:8px}
 .date-lbl{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
 .date-in{background:var(--bg);border:1px solid var(--bd);border-radius:var(--rs);padding:6px 9px;font-size:12px;color:var(--t1);outline:none;color-scheme:light dark;-webkit-appearance:none;flex:1}
-.date-in:focus{border-color:var(--gold)}
+.date-in:focus{border-color:var(--t3)}
 /* TIMELINE */
 .tl-year{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--t1);padding:20px 16px 10px;border-bottom:1px solid var(--bd);margin-bottom:4px}
 .tl-year-count{font-size:13px;font-weight:400;color:var(--t3);margin-left:8px}
@@ -477,7 +477,7 @@ body.searching #page-lib .hdr,body.searching #page-lib .pills-wrap{display:none}
 .fgrp{margin-bottom:10px;padding:0 20px}
 .flbl2{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block}
 .fin{width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:var(--rs);padding:10px 12px;font-size:15px;color:var(--t1);outline:none;-webkit-appearance:none;color-scheme:light dark}
-.fin:focus{border-color:var(--gold)}
+.fin:focus{border-color:var(--t3)}
 .fin::placeholder{color:var(--t3)}
 .saga-sug{margin:3px 20px 0;background:var(--gbg);border:1px solid var(--gbd);border-radius:var(--rs);padding:9px 13px;font-size:12px;color:var(--gold);display:none}
 .saga-sug.vis{display:block}
@@ -624,7 +624,8 @@ body.searching #page-lib .hdr,body.searching #page-lib .pills-wrap{display:none}
 /* ── MEJORAS v3 ───────────────────────────────── */
 body.locked{overflow:hidden;touch-action:none}
 .sheet{overscroll-behavior:contain}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,textarea,select{outline:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .pcnt{font-size:10px;font-weight:700;opacity:.65;margin-left:4px}
 .pill.on .pcnt{opacity:.8}
 .sync-dot{width:7px;height:7px;border-radius:50%;background:var(--t4);display:inline-block;margin-left:2px;align-self:center;transition:background .3s}
@@ -1295,6 +1296,7 @@ onAuthStateChanged(_auth, async fbUser => {
         <button class="btn btn-s" onclick="openBarcodeScanner()">Código de barras</button>
         <button class="btn btn-s" id="ad-photo" onclick="startScan()">Foto de portada</button>
       </div>
+      <button class="btn btn-s" id="ad-drive" style="width:100%;margin-top:8px;font-size:13.5px;padding:12px 8px" onclick="closeSheet('ov-add');bringBooks()">Traer libros nuevos de Drive</button>
       <div class="ad-msg" id="ad-msg" role="status"></div>
       <div id="ad-list"></div>
       <button class="ad-man" onclick="adManual(true)">Escribirlo a mano</button>
@@ -2584,6 +2586,7 @@ function setAddType(t){
   document.getElementById('a-ord-grp').style.display=t==='own'?'block':'none';
   document.getElementById('a-fmt-grp').style.display=t==='own'?'block':'none';
   document.getElementById('a-wf-grp').style.display=t==='wish'?'block':'none';
+  document.getElementById('ad-drive').style.display=t==='own'&&EPUB_URL?'':'none';
   if(adRes.length)adShow(adRes);
 }
 function resetAddForm(){
