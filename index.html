@@ -2323,16 +2323,49 @@ function matchScore(info,b,trusted){
   return s;
 }
 function cleanSyn(d){
-  const c=String(d||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&[a-z]+;/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+  const c=String(d||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&#(\d{1,6});/g,(m,n)=>String.fromCharCode(+n)).replace(/&[a-z]+;/g,' ').replace(/\n{3,}/g,'\n\n').trim();
   return c.length>700?c.substring(0,700).replace(/\s+\S*$/,'')+'…':c;
+}
+// ── GOOGLE BOOKS ─────────────────────────────────────
+// Con clave se usa su servicio normal. Sin clave (casi siempre responde «demasiadas consultas»)
+// o si falla, se usa su catálogo público, que no la necesita y solo se puede leer como <script>.
+function gFeed(path){
+  return new Promise((ok,ko)=>{
+    const cb='_gb'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),sc=document.createElement('script');
+    const end=()=>{clearTimeout(t);sc.remove();window[cb]=()=>{};setTimeout(()=>{delete window[cb];},60000);};
+    const t=setTimeout(()=>{end();ko(new Error('sin respuesta'));},9000);
+    window[cb]=d=>{end();ok(d);};
+    sc.onerror=()=>{end();ko(new Error('sin respuesta'));};
+    sc.src=`https://www.google.com/books/feeds/volumes${path}${path.includes('?')?'&':'?'}alt=json-in-script&callback=${cb}`;
+    document.head.appendChild(sc);
+  });
+}
+function gInfo(e){ // misma forma que la del servicio normal
+  const v=k=>(e['dc$'+k]||[]).map(x=>String(x.$t||'')),ids=v('identifier'),pg=v('format').map(f=>f.match(/^(\d+) pages/)).find(Boolean);
+  const th=(e.link||[]).find(l=>/thumbnail$/.test(l.rel)),i={gid:ids.find(x=>!/^\w+:/.test(x))||'',title:v('title')[0]||e.title?.$t||'',subtitle:v('title')[1]||'',authors:v('creator'),
+    publishedDate:v('date')[0]||'',description:v('description')[0]||'',language:v('language')[0]||'',pageCount:pg?+pg[1]:0,
+    industryIdentifiers:ids.filter(x=>/^ISBN:/.test(x)).map(x=>x.slice(5)).map(x=>({type:x.length===13?'ISBN_13':'ISBN_10',identifier:x}))};
+  if(th)i.imageLinks={thumbnail:th.href.replace(/zoom=\d/,'zoom=1')};
+  const c=v('subject');if(c.length)i.categories=c;
+  return i;
+}
+async function gBooks(q,max=10){
+  if(getGbKey()){
+    try{const r=await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=${max}&printType=books${gbKeyParam()}`,{cache:'force-cache'});
+      if(r.ok)return((await r.json()).items||[]).map(x=>x.volumeInfo||{});}catch(e){}
+  }
+  return((await gFeed(`?q=${encodeURIComponent(q)}&max-results=${Math.min(20,max)}`)).feed?.entry||[]).map(gInfo);
+}
+// En las listas la sinopsis viene cortada: se pide entera solo para el libro elegido
+async function gFull(i){
+  if(!i?.gid||!/\.\.\.$|…$/.test(i.description||''))return i;
+  try{const f=gInfo((await gFeed('/'+encodeURIComponent(i.gid))).entry||{});if(f.description.length>i.description.length-5)i.description=f.description;if(f.categories)i.categories=f.categories;}catch(e){}
+  return i;
 }
 async function _tryGoogleBooks(b,query,trusted){
   try{
-    const url=`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=10&printType=books&fields=items(volumeInfo(title,authors,imageLinks,averageRating,ratingsCount,description,categories,language,seriesInfo,industryIdentifiers,publishedDate,pageCount))${gbKeyParam()}`;
-    const r=await fetch(url,{cache:'force-cache'});
-    if(!r.ok)return false;
-    const d=await r.json();
-    const ok=(d.items||[]).map(it=>({info:it.volumeInfo||{},sc:matchScore(it.volumeInfo||{},b,trusted)})).filter(x=>x.sc>0).sort((x,y)=>y.sc-x.sc).map(x=>x.info);
+    const list=await gBooks(query,10);
+    const ok=list.map(info=>({info,sc:matchScore(info,b,trusted)})).filter(x=>x.sc>0).sort((x,y)=>y.sc-x.sc).map(x=>x.info);
     if(!ok.length)return false;
     const g=gbCache[b.id]||(gbCache[b.id]={});
     const pick=f=>ok.find(f);
@@ -2344,7 +2377,7 @@ async function _tryGoogleBooks(b,query,trusted){
     }
     // sinopsis: mejor en español; si no hay, la que haya
     const ds=pick(i=>i.description&&i.language==='es')||pick(i=>i.description);
-    if(ds&&!synCache[b.id]){synCache[b.id]=cleanSyn(ds.description);g.syn=synCache[b.id];}
+    if(ds&&!synCache[b.id]){await gFull(ds);synCache[b.id]=cleanSyn(ds.description);g.syn=synCache[b.id];}
     // nota de Google: la de la edición con más valoraciones
     const rt=ok.filter(i=>i.averageRating).sort((x,y)=>(y.ratingsCount||0)-(x.ratingsCount||0))[0];
     if(rt&&!g.rating){g.rating=Math.round(rt.averageRating*2);g.n=rt.ratingsCount||1;}
@@ -2716,11 +2749,11 @@ async function coverAutoSearch(){
     const apellido=(b.autor||'').split(' ').filter(w=>w.length>2).pop()||'';
     const q=encodeURIComponent(`${b.titulo||''} ${apellido}`);
     const [g,o]=await Promise.all([
-      fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=10&fields=items(volumeInfo(imageLinks))${gbKeyParam()}`).then(r=>r.ok?r.json():{}).catch(()=>({})),
+      gBooks(`${b.titulo||''} ${apellido}`,10).catch(()=>[]),
       fetch(`https://openlibrary.org/search.json?q=${q}&limit=6&fields=cover_i`).then(r=>r.ok?r.json():{}).catch(()=>({}))
     ]);
     const covers=[...new Set([
-      ...(g.items||[]).map(it=>it.volumeInfo?.imageLinks?.thumbnail||it.volumeInfo?.imageLinks?.smallThumbnail||'').filter(Boolean)
+      ...g.map(i=>i.imageLinks?.thumbnail||i.imageLinks?.smallThumbnail||'').filter(Boolean)
         .map(raw=>raw.replace('http://','https://').replace('&edge=curl','').replace(/zoom=\d/,'zoom=3')),
       ...(o.docs||[]).filter(d=>d.cover_i).map(d=>`https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`)
     ])].slice(0,12);
@@ -2820,8 +2853,7 @@ async function scanBookCover(input){
     const query=isbn?`isbn:${isbn}`:`${titulo} ${autor}`;
     let gbAutor=autor,gbTitulo=titulo;
     try{
-      const gbRes=await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=1${gbKeyParam()}`);
-      if(gbRes.ok){const vol=(await gbRes.json()).items?.[0]?.volumeInfo;if(vol){gbAutor=vol.authors?.[0]||autor;if(!gbTitulo)gbTitulo=vol.title||'';}}
+      const vol=(await gBooks(query,1))[0];if(vol){gbAutor=vol.authors?.[0]||autor;if(!gbTitulo)gbTitulo=vol.title||'';}
     }catch(e){}
     if(!editingId){document.getElementById('ad-q').value=isbn&&isbnValid(isbn)?isbn:`${gbTitulo} ${gbAutor}`.trim();adSearch();return;}
     document.getElementById('a-t').value=gbTitulo;
@@ -3567,7 +3599,7 @@ async function lookupIsbn(raw){
     if(d){t=d.title+(d.subtitle&&d.title.length<25?'. '+d.subtitle:'');a=d.authors?.[0]?.name||'';p=d.number_of_pages||0;c=d.cover?.large||d.cover?.medium||'';}
   }catch(e){down=true;}
   if(!t){
-    try{const r=await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1${gbKeyParam()}`);if(!r.ok)throw 0;const v=(await r.json()).items?.[0]?.volumeInfo;
+    try{const v=(await gBooks('isbn:'+isbn,1))[0];
       if(v){t=v.title;a=v.authors?.[0]||'';p=v.pageCount||0;c=(v.imageLinks?.thumbnail||'').replace('http://','https://').replace('&edge=curl','');}}catch(e){down=true;}
   }
   if(!t){if(msg){msg.textContent=!navigator.onLine?'Sin conexión: escribe el título a mano.':down?'El buscador no responde bien ahora. Prueba más tarde o escribe el título a mano.':'No lo encuentro. Escribe el título a mano o usa el escáner de portada.';msg.className='isbn-msg err';}return;}
@@ -3726,7 +3758,7 @@ function hmMini(b){const n=getGbR(b);return`<div class="hm-mini" data-book-id="$
 //  AÑADIR: se busca, se toca y ya está
 // ════════════════════════════════════════════════════
 let adFmt=lsGet('cx-addfmt','fisico'),adRes=[],adSeq=0,adTimer=null;
-function adSetFmt(f){adFmt=f;lsSet('cx-addfmt',f);document.querySelectorAll('[data-af]').forEach(e=>{e.classList.toggle('on',e.dataset.af===f);e.setAttribute('aria-pressed',e.dataset.af===f);});document.getElementById('a-f').value=f;}
+function adSetFmt(f){adFmt=f;lsSet('cx-addfmt',f);document.querySelectorAll('[data-af]').forEach(e=>{e.classList.toggle('on',e.dataset.af===f);e.setAttribute('aria-pressed',e.dataset.af===f);});document.getElementById('a-f').value=f;if(adRes.length)adShow(adRes);}
 function adManual(show){
   document.getElementById('ad-find').style.display=show?'none':'';
   document.getElementById('ad-form').style.display=show?'':'none';
@@ -3750,9 +3782,9 @@ async function adSearch(){
   };
   const es=i=>i.language==='es'?0:1;
   await Promise.all([
-    J(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(isbn?'isbn:'+isbn:q)}&maxResults=20&printType=books${gbKeyParam()}`).then(d=>{
-      (d.items||[]).map(x=>x.volumeInfo||{}).filter(i=>i.title).sort((a,b)=>es(a)-es(b)).forEach(i=>{const th=i.imageLinks?.thumbnail||'',id=(i.industryIdentifiers||[]).find(x=>x.type==='ISBN_13');
-        G.push({t:i.title+(i.subtitle&&i.title.length<15?'. '+i.subtitle:''),a:i.authors?.[0]||'',cov:th.replace('http://','https://').replace('&edge=curl',''),syn:cleanSyn(i.description||''),p:i.pageCount||0,y:String(i.publishedDate||'').slice(0,4),isbn:isbn||id?.identifier||'',cats:i.categories||[],r:i.averageRating?Math.round(i.averageRating*2):0,n:i.ratingsCount||0});});paint();}).catch(()=>{fail++;}),
+    gBooks(isbn?'isbn:'+isbn:q,20).then(d=>{
+      d.filter(i=>i.title).sort((a,b)=>es(a)-es(b)).forEach(i=>{const th=i.imageLinks?.thumbnail||'',id=(i.industryIdentifiers||[]).find(x=>x.type==='ISBN_13');
+        G.push({gid:i.gid||'',t:i.title+(i.subtitle&&i.title.length<15?'. '+i.subtitle:''),a:i.authors?.[0]||'',cov:th.replace('http://','https://').replace('&edge=curl',''),syn:cleanSyn(i.description||''),p:i.pageCount||0,y:String(i.publishedDate||'').slice(0,4),isbn:isbn||id?.identifier||'',cats:i.categories||[],r:i.averageRating?Math.round(i.averageRating*2):0,n:i.ratingsCount||0});});paint();}).catch(()=>{fail++;}),
     J(`https://openlibrary.org/search.json?${isbn?'isbn='+isbn:'q='+encodeURIComponent(q)}&limit=12&lang=es&fields=title,author_name,cover_i,number_of_pages_median,first_publish_year,editions,editions.title,editions.cover_i`).then(d=>{
       (d.docs||[]).forEach(x=>{const e=x.editions?.docs?.[0]||{},c=e.cover_i||x.cover_i;O.push({t:e.title||x.title,a:x.author_name?.[0]||'',cov:c?`https://covers.openlibrary.org/b/id/${c}-M.jpg`:'',syn:'',p:x.number_of_pages_median||0,y:String(x.first_publish_year||''),isbn,cats:[]});});paint();}).catch(()=>{fail++;})
   ]);
@@ -3764,7 +3796,7 @@ function adShow(list){
   adRes=list;
   document.getElementById('ad-list').innerHTML=list.map((x,i)=>{const has=adHas(x);return`<div class="ad-it"><div class="thumb"><div class="tbg" style="background:${bg({id:i+1,titulo:x.t,autor:x.a})}"></div>${x.cov?`<img src="${esc(x.cov)}" alt="" onload="this.classList.add('ok')" onerror="this.remove()">`:''}<span class="tem" style="font-size:18px">📖</span></div>
     <div style="min-width:0;flex:1"><div class="rs-tit">${esc(x.t)}</div><div class="rs-aut" style="max-width:none">${esc([x.a,x.y,x.p?x.p+' págs.':''].filter(Boolean).join(' · '))}</div></div>
-    ${has&&addType!=='wish'&&!isOwned(has)?`<button class="ad-add" onclick="adOwn(${has.id})">Ya lo tengo</button>`:has?`<button class="ad-has" style="background:none;border:none;padding:10px 0" onclick="closeSheet('ov-add');openDetail(${has.id})">${getStatus(has)==='wish'?'En deseos':'Ya lo tenéis'}</button>`:`<button class="ad-add" onclick="adAdd(${i})" aria-label="Añadir ${esc(x.t)}">Añadir</button>`}</div>`;}).join('');
+    ${has&&addType!=='wish'&&!isOwned(has)?`<button class="ad-add" onclick="adOwn(${has.id})">Ya lo tengo</button>`:has&&addType!=='wish'&&adMore(has)?`<button class="ad-add" onclick="adBoth(${has.id})">${adMore(has)}</button>`:has?`<button class="ad-has" style="background:none;border:none;padding:10px 0" onclick="closeSheet('ov-add');openDetail(${has.id})">${getStatus(has)==='wish'?'En deseos':'Ya lo tenéis'}</button>`:`<button class="ad-add" onclick="adAdd(${i})" aria-label="Añadir ${esc(x.t)}">Añadir</button>`}</div>`;}).join('');
 }
 // Al añadir un libro con un título parecido al de un deseo, se pregunta si es el mismo
 function dropSimilarWish(nb){
@@ -3774,6 +3806,12 @@ function dropSimilarWish(nb){
   if(!w||!confirm(`En deseos tienes «${w.titulo}»${w.autor?' de '+w.autor:''}.\n\n¿Es el mismo libro? Si aceptas, lo quito de deseos.`))return;
   bookOv()[w.id]={...(bookOv()[w.id]||{}),_del:true,_t:Date.now()};markDirty('__books',w.id);persist();
   books=books.filter(x=>x.id!==w.id);
+}
+// Ya lo tenéis, pero en el otro formato: se apunta como «físico y digital»
+function adMore(b){const f=b.formato||'digital';return f==='ambos'||f===adFmt?'':f==='fisico'?'También en digital':'También en papel';}
+function adBoth(id){
+  const b=bookById(id);if(!b)return;b.formato='ambos';saveBookOv(b);
+  closeSheet('ov-add');rerenderCurrent();buzz(15);showToast('📚 Apuntado en papel y en digital',{label:'Ver',fn:()=>openDetail(id)});
 }
 function adOwn(id){closeSheet('ov-add');markOwned(id,adFmt);buzz(15);}
 function adAdd(i){
@@ -3788,6 +3826,7 @@ function adAdd(i){
   if(x.syn)g.syn=synCache[now]=x.syn;
   if(x.p)g.pages=x.p;if(x.y)g.year=x.y;if(x.isbn)g.isbn=x.isbn;if(x.cats?.length)g.cats=x.cats.slice(0,4);if(x.r){g.rating=x.r;g.n=x.n||1;}
   persistGbCache();shareMeta(now);
+  if(x.gid)gFull({gid:x.gid,description:x.syn}).then(i=>{const s=cleanSyn(i.description);if(s&&s!==g.syn){g.syn=synCache[now]=s;if(i.categories)g.cats=i.categories.slice(0,4);g.t=Date.now();persistGbCache();shareMeta(now);refreshOpenDetail(now);}});
   if(!x.syn||!x.cov)fetchData(nb).then(()=>refreshOpenDetail(now));
   if(!wish)dropSimilarWish(nb);
   closeSheet('ov-add');buildFilterOptions();rerenderCurrent();buzz(15);
