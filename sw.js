@@ -1,6 +1,6 @@
 // Codex sin conexión. La página va siempre primero a la red (así llegan las
 // versiones nuevas) y usa la copia guardada si no hay internet o tarda demasiado.
-const CACHE = 'codex-v2';
+const CACHE = 'codex-v3';
 const STATIC = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|fonts\.gstatic\.com\/|fonts\.googleapis\.com\/|cdn\.jsdelivr\.net\/npm\/@zxing\/)/;
 
 self.addEventListener('install', () => self.skipWaiting());
