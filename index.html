@@ -125,12 +125,16 @@ button{cursor:pointer}
   display:flex;align-items:center;gap:10px;background:var(--bg2);
   border:1px solid var(--bd);border-radius:var(--r);padding:0 14px;box-shadow:var(--s0);
 }
-.srch-bar:focus-within{border-color:var(--gold)}
+.srch-bar:focus-within{border-color:var(--bd2)}
 .srch-bar svg{color:var(--t3);flex-shrink:0;width:16px;height:16px}
 .srch-in{flex:1;border:none;background:none;font-size:15px;color:var(--t1);padding:11px 0;outline:none;-webkit-appearance:none}
 .srch-in::placeholder{color:var(--t3)}
 .srch-x{background:none;border:none;color:var(--t3);font-size:16px;display:none;padding:4px}
-.srch-x.vis{display:block}
+.srch-x.vis{display:block;padding:8px}
+.srch-in:focus-visible{outline:none}
+.srch-in::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
+/* Mientras se busca solo quedan el buscador y los resultados */
+body.searching #page-lib .hdr,body.searching #page-lib .pills-wrap{display:none}
 
 /* PILLS */
 .pills-wrap{padding:8px 16px 6px}
@@ -257,6 +261,16 @@ button{cursor:pointer}
 .wish-tit{font-size:15px;font-weight:600;color:var(--t1);line-height:1.3;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .wish-aut{font-size:13px;color:var(--t3);margin-bottom:5px}
 .wish-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lt-sub{font-size:13.5px;color:var(--t2);padding:0 16px 10px}
+.lt-meta{font-size:12.5px;color:var(--t2)}
+.lt-act{display:flex;gap:8px;margin-top:9px}
+.lt-go{border-radius:20px;font-size:13px;font-weight:700;padding:9px 15px;border:1px solid var(--gbd);background:var(--gbg);color:var(--gold)}
+.inst{margin:8px 20px 12px;padding-left:22px;font-size:15px;line-height:1.5;color:var(--t1)}.inst li{margin-bottom:10px}
+.inst-n{font-size:13px;line-height:1.5;color:var(--t2);padding:14px 20px 4px}
+.login-inst{background:none;border:none;color:var(--gold);font-size:14px;font-weight:600;padding:14px;margin-top:10px}
+.th3{display:flex;gap:8px;padding:12px 16px 14px}
+.th3 button{flex:1;background:var(--sf);border:1px solid var(--bd);border-radius:12px;color:var(--t2);font-size:13.5px;font-weight:600;padding:12px 4px}
+.th3 button.on{background:var(--gold);border-color:var(--gold);color:#0d0d0f}:root.light .th3 button.on{color:#fff}
 .wish-fmt{font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px}
 .wish-fmt.fisico{background:var(--gnbg);color:var(--green);border:1px solid var(--gnbd)}
 .wish-fmt.digital{background:var(--blbg);color:var(--blue);border:1px solid var(--blbd)}
@@ -914,7 +928,8 @@ onAuthStateChanged(_auth, async fbUser => {
           <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
         </svg>
         Entrar con Google
-      </button>`;
+      </button>
+      ${isApp()?'':'<button class="login-inst" onclick="openInstall()">Poner Codex en la pantalla de inicio</button>'}`;
     document.body.appendChild(div);
   }
 });
@@ -970,7 +985,7 @@ onAuthStateChanged(_auth, async fbUser => {
     <div class="srch-sec">
       <div class="srch-bar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input class="srch-in" id="sq" type="search" placeholder="Buscar título, autor, saga o género…" oninput="onSearch()" autocomplete="off" enterkeyhint="search" aria-label="Buscar en la biblioteca">
+        <input class="srch-in" id="sq" type="search" placeholder="Buscar título, autor, saga o género…" oninput="onSearch()" onkeydown="if(event.key==='Enter')this.blur()" autocomplete="off" enterkeyhint="search" aria-label="Buscar en la biblioteca">
         <button class="srch-x" id="sc" onclick="clearSearch()" aria-label="Borrar búsqueda">✕</button>
       </div>
     </div>
@@ -1048,7 +1063,7 @@ onAuthStateChanged(_auth, async fbUser => {
     <span id="ptr-txt">↓ Desliza para actualizar</span>
   </div>
   <div id="lib-content"></div>
-  <div id="lib-empty" class="empty" style="display:none"><div class="eic">📚</div><div class="etit">Sin resultados</div><div class="esub">Prueba con otros filtros</div></div>
+  <div id="lib-empty" class="empty" style="display:none"><div class="eic">📚</div><div class="etit">Sin resultados</div><div class="esub" id="lib-empty-sub">Prueba con otros filtros</div><button class="btn btn-s" id="lib-empty-btn" style="margin-top:14px;padding:12px 18px" onclick="clearFilters(true)">Quitar filtros y buscar en todo</button><button class="btn btn-p" id="lib-empty-add" style="margin-top:14px;padding:12px 18px" onclick="addFromSearch()"></button></div>
   <div id="lmwrap" class="lmwrap" style="display:none"><button class="lmbtn" onclick="loadMore()">Ver más libros</button></div>
 </div>
 
@@ -1081,7 +1096,7 @@ onAuthStateChanged(_auth, async fbUser => {
 <div id="page-wish" class="page">
   <div class="phdr">
     <div class="phdr-row">
-      <div class="ptit">Lista de Deseos</div>
+      <div class="ptit">Deseos</div>
     </div>
   </div>
   <div id="wish-content" style="padding:12px 0 0"></div>
@@ -1102,6 +1117,11 @@ onAuthStateChanged(_auth, async fbUser => {
     <div id="perfil-hero-wrap"></div>
     <div class="perfil-section">
       <div class="perfil-card">
+        <div class="perfil-row" id="perfil-inst" onclick="openInstall()" role="button" tabindex="0">
+          <span class="perfil-row-ico">📲</span>
+          <div class="perfil-row-inf"><div class="perfil-row-tit">Poner Codex en el móvil</div><div class="perfil-row-sub">Con su icono, como una app más</div></div>
+          <span class="perfil-row-arr">›</span>
+        </div>
         <div class="perfil-row" onclick="openWrapped()" role="button" tabindex="0">
           <span class="perfil-row-ico">🎁</span>
           <div class="perfil-row-inf"><div class="perfil-row-tit" id="perfil-year-tit">Vuestro año en libros</div><div class="perfil-row-sub">Resumen para ver y compartir</div></div>
@@ -1127,9 +1147,14 @@ onAuthStateChanged(_auth, async fbUser => {
           <div class="perfil-row-inf"><div class="perfil-row-tit">Exportar CSV</div><div class="perfil-row-sub">Para Excel o Google Sheets</div></div>
           <span class="perfil-row-arr">›</span>
         </div>
-        <div class="perfil-row" onclick="toggleTheme()" role="button" tabindex="0">
+        <div class="perfil-row" style="cursor:default">
           <span class="perfil-row-ico" id="perfil-theme-ico">☀️</span>
-          <div class="perfil-row-inf"><div class="perfil-row-tit" id="perfil-theme-tit">Cambiar tema</div><div class="perfil-row-sub" id="perfil-theme-sub">Modo oscuro activo</div></div>
+          <div class="perfil-row-inf"><div class="perfil-row-tit">Aspecto</div><div class="perfil-row-sub" id="perfil-theme-sub"></div></div>
+        </div>
+        <div class="th3" role="group" aria-label="Aspecto de la app">
+          <button data-th="" onclick="setTheme('')">Automático</button>
+          <button data-th="light" onclick="setTheme('light')">Claro</button>
+          <button data-th="dark" onclick="setTheme('dark')">Oscuro</button>
         </div>
       </div>
     </div>
@@ -1438,7 +1463,7 @@ function buildBooks(){
     else if(clean.titulo)extra.push({...clean,id:nid});
   });
   extra.sort((a,b)=>(b.added||b.id)-(a.added||a.id));
-  return [...extra,...list].filter(b=>!b._del);
+  return dropOwnedWishes([...extra,...list].filter(b=>!b._del));
 }
 function refreshBooks(){
   const order=new Map(books.map((b,i)=>[b.id,i]));
@@ -1571,7 +1596,7 @@ function persistGbCache(){clearTimeout(_gbTimer);_gbTimer=setTimeout(()=>lsSet('
 // ════════════════════════════════════════════════════
 //  TEMA
 // ════════════════════════════════════════════════════
-let isDark=!window.matchMedia('(prefers-color-scheme: light)').matches;
+let isDark=window.matchMedia('(prefers-color-scheme: dark)').matches;
 const savedTheme=lsGet('cx-theme','');
 if(savedTheme)isDark=savedTheme==='dark';
 function applyTheme(){
@@ -1581,12 +1606,16 @@ function applyTheme(){
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',isDark?'#0d0d0f':'#f5f5f7');
   const pi=document.getElementById('perfil-theme-ico'),pt=document.getElementById('perfil-theme-sub');
   if(pi)pi.textContent=ico;
-  if(pt)pt.textContent=isDark?'Modo oscuro activo':'Modo claro activo';
+  const mode=lsGet('cx-theme','');
+  if(pt)pt.textContent=mode?(isDark?'Siempre oscuro':'Siempre claro'):`Igual que tu móvil (ahora ${isDark?'oscuro':'claro'})`;
+  document.querySelectorAll('[data-th]').forEach(b=>{b.classList.toggle('on',b.dataset.th===mode);b.setAttribute('aria-pressed',b.dataset.th===mode);});
 }
 applyTheme();
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{
-  if(!lsGet('cx-theme','')){isDark=e.matches;applyTheme();rerenderCurrent();}
-});
+const _mqDark=window.matchMedia('(prefers-color-scheme: dark)');
+function followSystem(){if(lsGet('cx-theme','')||isDark===_mqDark.matches)return;isDark=_mqDark.matches;applyTheme();rerenderCurrent();}
+_mqDark.addEventListener('change',followSystem);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)followSystem();}); // el iPhone no siempre avisa con la app en segundo plano
+function setTheme(m){lsSet('cx-theme',m);isDark=m?m==='dark':_mqDark.matches;applyTheme();rerenderCurrent();}
 function toggleTheme(){isDark=!isDark;lsSet('cx-theme',isDark?'dark':'light');applyTheme();rerenderCurrent();}
 
 // ════════════════════════════════════════════════════
@@ -1616,7 +1645,20 @@ function renderPerfil(){
 // ════════════════════════════════════════════════════
 //  DATOS
 // ════════════════════════════════════════════════════
-function getStatus(b,u){u=u||user;const s=ov[b.id]?.[u]?.status;if(s)return s;if(b.pendiente_lista)return'wish';return(u==='m'?b.leido_manuel:b.leido_mj)?'read':'unread';}
+// Un libro es deseo solo mientras no lo tengáis ninguno de los dos.
+function isOwned(b){
+  if(b.pendiente_lista===false)return true;
+  const o=ov[b.id]||{};for(const u of['m','j']){const s=o[u]?.status;if(s&&s!=='wish')return true;}
+  return !b.pendiente_lista&&o.m?.status!=='wish'&&o.j?.status!=='wish';
+}
+function bookKey(b){return norm(String(b.titulo||'').replace(/\([^)]*\)/g,' ').replace(/[^\p{L}\p{N} ]/gu,' '));}
+function sameAuthor(a,b){const t=x=>norm(x.autor).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>3);const x=t(a),y=t(b);return!x.length||!y.length||x.some(w=>y.includes(w));}
+// Deseos repetidos de un libro que ya está en la biblioteca: se ocultan (no se borran)
+function dropOwnedWishes(list){
+  const own=new Map();list.forEach(b=>{if(isOwned(b)){const k=bookKey(b);own.set(k,[...(own.get(k)||[]),b]);}});
+  return list.filter(b=>isOwned(b)||!(own.get(bookKey(b))||[]).some(x=>sameAuthor(x,b)));
+}
+function getStatus(b,u){u=u||user;const s=ov[b.id]?.[u]?.status;if(s&&s!=='wish')return s;if((s==='wish'||b.pendiente_lista)&&!isOwned(b))return'wish';return(u==='m'?b.leido_manuel:b.leido_mj)?'read':'unread';}
 function isRead(b,u){return getStatus(b,u||user)==='read';}
 function isReading(b,u){return getStatus(b,u||user)==='reading';}
 function getMyR(b,u){return ov[b.id]?.[u||user]?.nota||0;}
@@ -1924,8 +1966,10 @@ function showToast(msg,act){
 // ════════════════════════════════════════════════════
 //  BÚSQUEDA (sin distinguir tildes ni mayúsculas)
 // ════════════════════════════════════════════════════
-function onSearch(){const v=document.getElementById('sq').value;document.getElementById('sc').classList.toggle('vis',v.length>0);clearTimeout(srchTimer);srchTimer=setTimeout(()=>{visible=PAGE;renderLib();},180);}
-function clearSearch(){const i=document.getElementById('sq');i.value='';document.getElementById('sc').classList.remove('vis');visible=PAGE;renderLib();i.focus();}
+function addFromSearch(){const q=document.getElementById('sq').value.trim();document.getElementById('sq').value='';clearSearch();openAdd();document.getElementById('ad-q').value=q;adSearch();}
+function searchMode(){const on=!!document.getElementById('sq').value.trim();if(on&&!document.body.classList.contains('searching')){if(showFil)toggleDrawer();window.scrollTo(0,0);}document.body.classList.toggle('searching',on);}
+function onSearch(){const v=document.getElementById('sq').value;searchMode();if(v&&window.scrollY>0)window.scrollTo(0,0);document.getElementById('sc').classList.toggle('vis',v.length>0);clearTimeout(srchTimer);srchTimer=setTimeout(()=>{visible=PAGE;renderLib();},180);}
+function clearSearch(){const i=document.getElementById('sq');i.value='';document.getElementById('sc').classList.remove('vis');searchMode();visible=PAGE;renderLib();i.focus();}
 
 // ════════════════════════════════════════════════════
 //  FILTROS
@@ -1935,9 +1979,9 @@ function setPill(p){pill=p;document.querySelectorAll('[data-pill]').forEach(el=>
 function setFN(n){fN=n;document.querySelectorAll('[data-fn]').forEach(el=>el.classList.toggle('on',+el.dataset.fn===n));visible=PAGE;renderLib();}
 function setSort(s){fSort=s;lsSet('cx-sort',s);if(s==='rand')books=shuffle([...books]);document.querySelectorAll('[data-sort]').forEach(el=>el.classList.toggle('on',el.dataset.sort===s));visible=PAGE;renderLib();}
 function toggleDrawer(){showFil=!showFil;document.getElementById('fdrawer').classList.toggle('on',showFil);const fb=document.getElementById('filtbtn');fb.classList.toggle('on',showFil);fb.setAttribute('aria-expanded',showFil);}
-function clearFilters(){
+function clearFilters(keepQ){
   pill='all';fN=0;activeGenre='';fFormat='all';fTag='all';syncSegs();
-  document.getElementById('sq').value='';document.getElementById('sc').classList.remove('vis');
+  if(!keepQ){document.getElementById('sq').value='';document.getElementById('sc').classList.remove('vis');searchMode();}
   document.getElementById('fautor').value='';document.getElementById('fcol').value='';
   document.querySelectorAll('[data-pill]').forEach(el=>el.classList.toggle('on',el.dataset.pill==='all'));
   document.querySelectorAll('[data-fn]').forEach(el=>el.classList.toggle('on',+el.dataset.fn===0));
@@ -2011,7 +2055,7 @@ function renderLib(){
   document.getElementById('rcount').textContent=all.length<total?`${all.length} de ${total} libros`:`${total} libros`;
   const cont=document.getElementById('lib-content'),empty=document.getElementById('lib-empty'),lmw=document.getElementById('lmwrap');
   updateGenreFilter();
-  if(!all.length){cont.innerHTML='';empty.style.display='block';lmw.style.display='none';return;}
+  if(!all.length){const q=document.getElementById('sq').value.trim(),f=pill!=='all'||document.getElementById('fcnt').style.display!=='none';document.getElementById('lib-empty-sub').textContent=f?'Tienes filtros puestos':q?'Prueba con menos letras o solo con el autor':'';document.getElementById('lib-empty-btn').style.display=f?'':'none';const ab=document.getElementById('lib-empty-add');ab.style.display=q&&!f?'':'none';ab.textContent=`Añadir «${q}»`;cont.innerHTML='';empty.style.display='block';lmw.style.display='none';return;}
   empty.style.display='none';
   if(view==='list')cont.innerHTML='<div class="blist">'+listItems(show)+'</div>';
   else if(view==='grid')cont.innerHTML='<div class="bgrid">'+gridItems(show)+'</div>';
@@ -2102,24 +2146,21 @@ function sagaHtml(list){
 // ════════════════════════════════════════════════════
 //  LISTA DE DESEOS
 // ════════════════════════════════════════════════════
-function renderWish(){
-  const myWish=books.filter(b=>getStatus(b,user)==='wish');
-  const el=document.getElementById('wish-content');
-  if(!myWish.length){el.innerHTML='<div class="empty"><div class="eic">⭐</div><div class="etit">Lista de deseos vacía</div><div class="esub">Pulsa + y elige «Lo quiero» para añadir libros que quieras conseguir</div></div>';return;}
-  el.innerHTML=`<div style="padding:0 16px 8px;font-size:12px;color:var(--t3)">${myWish.length} ${myWish.length===1?'libro':'libros'} · Abre uno y pulsa «Ya lo tengo» cuando lo consigas</div><div class="wish-list">`+myWish.map(b=>{
-    const wf=getWishFmt(b,user);
-    const fc=wf==='fisico'?'fisico':wf==='digital'?'digital':'none';
-    const fl=wf==='fisico'?'📗 Físico':wf==='digital'?'📱 Digital':'Formato sin definir';
-    const isRec=getNotifs(user).some(n=>n.bookId===b.id);
+function renderWish(){ // solo lo que aún no tenéis; las próximas lecturas están en Inicio
+  const wish=books.filter(b=>getStatus(b,user)==='wish'),el=document.getElementById('wish-content');
+  if(!wish.length){el.innerHTML='<div class="empty" style="padding:34px 24px"><div class="etit">No hay deseos</div><div class="esub">Pulsa + y elige «Lo quiero» para apuntar un libro que te gustaría tener.</div></div>';return;}
+  el.innerHTML=`<div class="lt-sub">${wish.length} ${wish.length===1?'libro que aún no tienes y te gustaría tener.':'libros que aún no tienes y te gustaría tener.'}</div><div class="wish-list">`+wish.map(b=>{
+    const wf=getWishFmt(b,user),rec=getNotifs(user).some(n=>n.bookId===b.id),pg=getPages(b);
+    const meta=[wf==='fisico'?'En papel':wf==='digital'?'Digital':'',pg?`${pg}&nbsp;págs.`:'',rec?'Recomendado':''].filter(Boolean).join(' · ');
     return`<div class="wish-item" data-book-id="${b.id}" onclick="openDetail(${b.id})" role="button" tabindex="0">
       <div class="thumb"><div class="tbg" style="background:${bg(b)}"></div>${imgHtml(b)}<span class="tem">${em(b)}</span></div>
       <div class="wish-inf">
         <div class="wish-tit">${esc(b.titulo)}</div>
-        <div class="wish-aut">${esc(b.autor||'—')}</div>
-        <div class="wish-meta"><span class="wish-fmt ${fc}">${fl}</span>${isRec?'<span class="wish-rec">✉️ Recomendado</span>':''}</div>
+        ${b.autor?`<div class="wish-aut">${esc(b.autor)}</div>`:''}
+        ${meta?`<div class="lt-meta">${meta}</div>`:''}
+        <div class="lt-act"><button class="lt-go" onclick="event.stopPropagation();markOwned(${b.id})">Ya lo tengo</button></div>
       </div>
-    </div>`;
-  }).join('')+'</div>';
+    </div>`;}).join('')+'</div>';
   observeCovers(el);
 }
 
@@ -2500,17 +2541,18 @@ function setStatus(id,u,ns){
     const g=goalPace(u),won=g&&g.done===g.g&&d.fecha;
     if(d.fecha)celebrate();
     showToast(won?`🏆 ¡Reto conseguido! ${g.g} ${g.g===1?'libro':'libros'} en ${curYear()}`:d.fecha?'🎉 ¡Terminado! Fecha de hoy (puedes cambiarla)':'✓ Marcado como leído',undo);
-  }else showToast(`${UNAME[u]}: ${statusLabel(ns)[1].toLowerCase()}`,undo);
+  }else showToast(was==='wish'?'📚 Pasa a vuestra biblioteca':`${UNAME[u]}: ${statusLabel(ns)[1].toLowerCase()}`,undo);
   refreshOpenDetail(id);
   rerenderCurrent();
 }
-function markOwned(id){
+function markOwned(id,fmt){
   const b=bookById(id);if(!b)return;
-  const wf=getWishFmt(b,'m')||getWishFmt(b,'j');
+  const wf=fmt||getWishFmt(b,'m')||getWishFmt(b,'j');
   b.pendiente_lista=false;if(wf)b.formato=wf;
   saveBookOv(b);
   ['m','j'].forEach(u=>{if(ov[id]?.[u]?.status==='wish')setOv(id,u,{status:'unread'});});
-  showToast('📚 ¡Ya está en vuestra biblioteca!');
+  books=dropOwnedWishes(books);
+  showToast('📚 ¡Ya está en vuestra biblioteca!',{label:'Ver',fn:()=>openDetail(id)});
   refreshOpenDetail(id);rerenderCurrent();
 }
 
@@ -2526,6 +2568,7 @@ function setAddType(t){
   document.getElementById('a-ord-grp').style.display=t==='own'?'block':'none';
   document.getElementById('a-fmt-grp').style.display=t==='own'?'block':'none';
   document.getElementById('a-wf-grp').style.display=t==='wish'?'block':'none';
+  if(adRes.length)adShow(adRes);
 }
 function resetAddForm(){
   ['a-t','a-a','a-c','a-o','a-isbn'].forEach(id=>document.getElementById(id).value='');
@@ -2595,6 +2638,7 @@ function submitBook(){
     showToast('✓ Libro actualizado');
   }else{
     const dup=books.find(b=>norm(b.titulo)===norm(t)&&(!autor||!b.autor||norm(b.autor)===norm(autor)));
+    if(dup&&addType!=='wish'&&!isOwned(dup)){markOwned(dup.id,document.getElementById('a-f').value);resetAddForm();closeSheet('ov-add');return;}
     if(dup&&!confirm(`Ya tenéis «${dup.titulo}»${dup.autor?' de '+dup.autor:''} (${statusLabel(getStatus(dup))[1].toLowerCase()}).\n\n¿Añadirlo igualmente?`))return;
     const isWish=addType==='wish';const now=Date.now();
     const nb={id:now,added:now,autor,titulo:t,leido_manuel:false,leido_mj:false,
@@ -2606,6 +2650,7 @@ function submitBook(){
     if(_pendingPages)setOv(nb.id,user,{pags:_pendingPages});
     if(isWish)setOv(nb.id,user,{status:'wish',wishFmt:document.getElementById('a-wf').value});
     showToast(isWish?'⭐ Añadido a deseos':'📚 Libro añadido');
+    if(!isWish)dropSimilarWish(nb);
   }
   resetAddForm();closeSheet('ov-add');buildFilterOptions();rerenderCurrent();
 }
@@ -3634,7 +3679,7 @@ function renderHomePick(renew){
     :`<button class="btn btn-s hm-big" onclick="hmOpen()">Elegir por tema, largo…</button>`;
   const nexts=books.filter(b=>getStatus(b)==='next');
   if(nexts.length){const sh=_hmAllNext?nexts:nexts.slice(0,6);
-    h+=`<div class="hm-sec">Guardados para luego</div><div class="hm-grid">${sh.map(hmMini).join('')}</div>${nexts.length>6?`<button class="ad-man" onclick="_hmAllNext=!_hmAllNext;renderHomePick()">${_hmAllNext?'Ver menos':`Ver los ${nexts.length}`}</button>`:''}`;}
+    h+=`<div class="hm-sec">Próximas lecturas</div><div class="hm-grid">${sh.map(hmMini).join('')}</div>${nexts.length>6?`<button class="ad-man" onclick="_hmAllNext=!_hmAllNext;renderHomePick()">${_hmAllNext?'Ver menos':`Ver los ${nexts.length}`}</button>`:''}`;}
   if(getGeminiKey())h+=`<button class="ad-man" onclick="openReco()">Pedirlo con mis palabras</button>`;
   el.innerHTML=h+'</div>';
   observeCovers(el);
@@ -3692,8 +3737,18 @@ function adShow(list){
   adRes=list;
   document.getElementById('ad-list').innerHTML=list.map((x,i)=>{const has=adHas(x);return`<div class="ad-it"><div class="thumb"><div class="tbg" style="background:${bg({id:i+1,titulo:x.t,autor:x.a})}"></div>${x.cov?`<img src="${esc(x.cov)}" alt="" onload="this.classList.add('ok')" onerror="this.remove()">`:''}<span class="tem" style="font-size:18px">📖</span></div>
     <div style="min-width:0;flex:1"><div class="rs-tit">${esc(x.t)}</div><div class="rs-aut" style="max-width:none">${esc([x.a,x.y,x.p?x.p+' págs.':''].filter(Boolean).join(' · '))}</div></div>
-    ${has?`<button class="ad-has" style="background:none;border:none;padding:10px 0" onclick="closeSheet('ov-add');openDetail(${has.id})">${getStatus(has)==='wish'?'En deseos':'Ya lo tenéis'}</button>`:`<button class="ad-add" onclick="adAdd(${i})" aria-label="Añadir ${esc(x.t)}">Añadir</button>`}</div>`;}).join('');
+    ${has&&addType!=='wish'&&!isOwned(has)?`<button class="ad-add" onclick="adOwn(${has.id})">Ya lo tengo</button>`:has?`<button class="ad-has" style="background:none;border:none;padding:10px 0" onclick="closeSheet('ov-add');openDetail(${has.id})">${getStatus(has)==='wish'?'En deseos':'Ya lo tenéis'}</button>`:`<button class="ad-add" onclick="adAdd(${i})" aria-label="Añadir ${esc(x.t)}">Añadir</button>`}</div>`;}).join('');
 }
+// Al añadir un libro con un título parecido al de un deseo, se pregunta si es el mismo
+function dropSimilarWish(nb){
+  books=dropOwnedWishes(books);
+  const k=bookKey(nb);if(k.length<5)return;
+  const w=books.find(b=>b.id!==nb.id&&!isOwned(b)&&sameAuthor(b,nb)&&(k2=>k2.length>=5&&(` ${k} `.includes(` ${k2} `)||` ${k2} `.includes(` ${k} `)))(bookKey(b)));
+  if(!w||!confirm(`En deseos tienes «${w.titulo}»${w.autor?' de '+w.autor:''}.\n\n¿Es el mismo libro? Si aceptas, lo quito de deseos.`))return;
+  bookOv()[w.id]={...(bookOv()[w.id]||{}),_del:true,_t:Date.now()};markDirty('__books',w.id);persist();
+  books=books.filter(x=>x.id!==w.id);
+}
+function adOwn(id){closeSheet('ov-add');markOwned(id,adFmt);buzz(15);}
 function adAdd(i){
   const x=adRes[i];if(!x||adHas(x))return;
   const wish=addType==='wish',now=Date.now();
@@ -3707,6 +3762,7 @@ function adAdd(i){
   if(x.p)g.pages=x.p;if(x.y)g.year=x.y;if(x.isbn)g.isbn=x.isbn;if(x.cats?.length)g.cats=x.cats.slice(0,4);if(x.r){g.rating=x.r;g.n=x.n||1;}
   persistGbCache();shareMeta(now);
   if(!x.syn||!x.cov)fetchData(nb).then(()=>refreshOpenDetail(now));
+  if(!wish)dropSimilarWish(nb);
   closeSheet('ov-add');buildFilterOptions();rerenderCurrent();buzz(15);
   showToast(wish?'⭐ Añadido a deseos':'📚 Libro añadido',{label:'Ver',fn:()=>openDetail(now)});
 }
@@ -3754,6 +3810,26 @@ if('IntersectionObserver' in window){
 }
 window._syncState('');
 switchUser(user);
+// ── INSTALAR EN EL MÓVIL ─────────────────────────────
+const isApp=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._inst=e;});
+window.addEventListener('appinstalled',()=>{window._inst=null;closeSheet('ov-inst');instRow();showToast('📲 Codex ya está en tu móvil');});
+function instRow(){const e=document.getElementById('perfil-inst');if(e)e.style.display=isApp()?'none':'';}
+instRow();
+async function openInstall(){
+  if(window._inst){const e=window._inst;window._inst=null;e.prompt();try{await e.userChoice;}catch(_){}return;}
+  const ua=navigator.userAgent,and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua),sam=/SamsungBrowser/i.test(ua);
+  const steps=ios?['Abre esta página en <b>Safari</b>.','Pulsa el botón <b>Compartir</b> (el cuadrado con una flecha).','Elige <b>Añadir a pantalla de inicio</b>.']
+    :and?(sam?['Pulsa el menú <b>≡</b> de abajo.','Elige <b>Añadir página a</b> y después <b>Pantalla de inicio</b>.']
+      :['Pulsa <b>Abrir en Chrome</b>, aquí debajo, si no estás ya en Chrome.','En Chrome, pulsa los tres puntos <b>⋮</b> de arriba a la derecha.','Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.'])
+    :['Abre esta página en el móvil, con Chrome (Android) o Safari (iPhone).','Vuelve a pulsar este botón y te diré los pasos.'];
+  const body=ensureSheet('ov-inst','Poner Codex en el móvil');
+  body.innerHTML=`<ol class="inst">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>
+    ${and?`<div style="padding:4px 20px 0"><a class="btn btn-p" style="display:block;text-align:center;text-decoration:none;padding:14px" href="intent://${location.host}/#Intent;scheme=https;package=com.android.chrome;end">Abrir en Chrome</a></div>
+    <div class="inst-n">Si ya lo has hecho y no ves el icono, búscalo entre todas las aplicaciones del móvil: a veces se queda ahí y no en la pantalla de inicio.</div>`:''}`;
+  openSheet('ov-inst');
+  document.getElementById('ov-inst').style.zIndex=10000; // por encima de la pantalla de entrada
+}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 </script>
