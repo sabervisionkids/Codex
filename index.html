@@ -745,34 +745,38 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* ── INICIO: ¿QUÉ LEO? ── */
 .hm{padding:14px 16px 0}
 .hm-h{font-family:'Playfair Display',serif;font-size:25px;font-weight:700;color:var(--t1);line-height:1.15}
-.hm-n{font-size:13px;color:var(--t3);margin:3px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px}
-.hm-clr{background:none;border:none;color:var(--gold);font-size:13px;font-weight:700;padding:6px 0}
-.hm-row{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 8px;padding:0 16px}
-.hm-row::-webkit-scrollbar{display:none}
+.hm-n{font-size:13.5px;color:var(--t2);margin:3px 0 10px}
+.hm-clr{background:none;border:none;color:var(--gold);font-size:14px;font-weight:700;padding:12px 14px}
+.hm-wrap{display:flex;flex-wrap:wrap;gap:8px}
+.hm-3{display:flex;gap:8px}.hm-3 .hm-chip{flex:1;padding:10px 4px}
+.hm-chip small{display:block;font-size:11px;font-weight:400;opacity:.75;margin-top:2px}
+.hm-f{padding:0 20px 8px}.hm-q{font-size:14px;font-weight:700;color:var(--t1);margin:16px 0 8px}
+.hm-go{position:sticky;bottom:0;z-index:2;background:var(--bg2);padding:12px 20px 4px}.hm-go .btn{width:100%;padding:15px}.hm-go .btn:disabled{opacity:.5}
+.hm-big{width:100%;padding:15px;margin-top:10px;font-size:15px}
+.hm-sel{display:flex;align-items:center;margin-top:10px;background:var(--bg2);border:1px solid var(--gold);border-radius:var(--rx)}
+.hm-sel>button:first-child{flex:1;min-width:0;text-align:left;background:none;border:none;color:var(--t1);font-size:14.5px;font-weight:600;padding:11px 0 11px 14px}
+.hm-sel small{display:block;font-size:12px;font-weight:400;color:var(--t2);margin-bottom:2px}
 .hm-chip{flex-shrink:0;background:var(--bg2);border:1px solid var(--bd);border-radius:20px;color:var(--t2);font-size:13.5px;font-weight:500;padding:9px 14px;white-space:nowrap}
 .hm-chip.on{background:var(--gold);border-color:var(--gold);color:#0d0d0f;font-weight:700}
 :root.light .hm-chip.on{color:#fff}
-.hm-card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--rx);padding:16px;margin-top:8px;box-shadow:var(--s0)}
-.hm-top{display:flex;gap:16px;cursor:pointer}
-.hm-cov{width:118px;height:174px;border-radius:9px;overflow:hidden;position:relative;flex-shrink:0;display:flex;align-items:center;justify-content:center;box-shadow:var(--s1)}
+.hm-card{display:flex;gap:14px;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--rx);padding:12px;margin-top:10px;cursor:pointer}
+.hm-card[role]:active{opacity:.75}
+.hm-txt{min-width:0;flex:1}
+.hm-cov{width:84px;height:124px;border-radius:9px;overflow:hidden;position:relative;flex-shrink:0;display:flex;align-items:center;justify-content:center;box-shadow:var(--s1)}
 .hm-cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;z-index:1}
 .hm-cov img.ok{opacity:1}
-.hm-tit{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;line-height:1.2;color:var(--t1);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.hm-aut{font-size:13.5px;color:var(--t2);margin:5px 0 8px}
-.hm-meta{font-size:12.5px;color:var(--t3);line-height:1.6}
-.hm-why{font-size:13px;color:var(--t1);line-height:1.5;margin-top:8px}
-.hm-syn{font-size:14px;line-height:1.55;color:var(--t2);margin-top:14px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;white-space:pre-line}
-.hm-syn.open{display:block}
-.hm-btns{display:flex;gap:8px;margin-top:14px}
-.hm-btns .btn{padding:13px 6px;font-size:14px}
+.hm-why{font-size:12.5px;font-weight:600;color:var(--gold);line-height:1.35;margin-bottom:3px}
+.hm-tit{font-size:16px;font-weight:700;line-height:1.25;color:var(--t1);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hm-meta{font-size:12.5px;color:var(--t2);line-height:1.4;margin-top:3px}
+.hm-syn{font-size:13px;line-height:1.45;color:var(--t2);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hm-sec{font-size:15px;font-weight:700;color:var(--t1);margin:22px 0 10px}
-.hm-covs{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px}
-.hm-covs::-webkit-scrollbar{display:none}
-.hm-mini{width:92px;flex-shrink:0;cursor:pointer}
-.hm-mini .hm-cov{width:92px;height:136px;box-shadow:var(--s0)}
+.hm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px}
+.hm-mini{min-width:0;cursor:pointer}
+.hm-mini .hm-cov{width:100%;height:auto;aspect-ratio:2/3;box-shadow:var(--s0)}
 .hm-mini-t{font-size:12px;font-weight:600;color:var(--t1);line-height:1.3;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hm-mini-n{font-size:11.5px;color:var(--t3);margin-top:2px}
 #page-home .rec-banner{margin-top:12px}
+#page-home .rs-row{flex-direction:column}#page-home .rs-card{max-width:none}
 #page-home .reading-strip{padding-top:12px;padding-bottom:2px}
 /* ── AÑADIR ── */
 .ad-sec{padding:12px 20px 0}
@@ -3230,7 +3234,7 @@ function scoreBooks(u){
     if(hasTag(b.id,'abandoned'))continue;
     if(_pickFmt==='fisico'&&!hasFisico(b)||_pickFmt==='digital'&&!hasDigital(b))continue;
     if(getLoan(b)&&!(b.formato==='ambos'&&_pickFmt!=='fisico'))continue; // está prestado
-    let s=0;const why=[];
+    let s=0,mid=false;const why=[];
     if(st==='next'){s+=40;why.push('📌 Lo marcaste como próxima lectura');}
     if(recIds.has(b.id)){s+=28;why.push(`📩 ${UNAME[o]} te lo recomienda`);}
     if(b.coleccion){
@@ -3239,7 +3243,7 @@ function scoreBooks(u){
       // otra edición del mismo volumen (o la colección completa) ya leída
       if(saga.some(x=>x.id!==b.id&&isRead(x,u)&&(b.coleccion_orden?x.coleccion_orden===b.coleccion_orden:true))&&(b.coleccion_orden||/completa|the /i.test(b.titulo)))continue;
       if(prev.length&&prev.every(x=>isRead(x,u))){s+=32;why.push(`📚 Es el siguiente de «${b.coleccion}»`);}
-      else if(prev.some(x=>!isRead(x,u))){s-=25;}
+      else if(prev.some(x=>!isRead(x,u))){s-=25;mid=true;}
       else if(i===0){s+=4;}
     }
     const ro=getMyR(b,o);
@@ -3252,7 +3256,7 @@ function scoreBooks(u){
     const g=getGbR(b);if(g){s+=(g-6)*2;if(g>=8)why.push(`★ ${g}/10 de los lectores`);}
     // variación estable por sesión para que «Otra» enseñe opciones distintas
     s+=((Math.sin(b.id*9301+_pickSeed*49297)+1)/2)*9;
-    out.push({b,s,why:why.length?why:['🎲 Una sorpresa de vuestra estantería']});
+    out.push({b,s,mid,why:why.length?why:['🎲 Una sorpresa de vuestra estantería']});
   }
   return out.sort((a,c)=>c.s-a.s);
 }
@@ -3543,73 +3547,108 @@ function stopScanner(){
 // ════════════════════════════════════════════════════
 //  INICIO: ¿QUÉ LEO?  Filtros sencillos + una sugerencia clara
 // ════════════════════════════════════════════════════
-const HM_LEN={corto:['Corto',p=>p>0&&p<250],medio:['Medio',p=>p>=250&&p<=450],largo:['Largo',p=>p>450]};
-let hm={g:[],len:'',fmt:'',nota:false,otro:false,saga:false},hmSkip=new Set(),_hmOpen=false;
-try{const s=JSON.parse(lsGet('cx-home','{}'));if(isObj(s))hm={...hm,...s,g:Array.isArray(s.g)?s.g:[]};}catch(e){}
-function hmChanged(){lsSet('cx-home',JSON.stringify(hm));hmSkip.clear();_hmOpen=false;renderHomePick();}
-function hmGenre(g){hm.g=hm.g.includes(g)?hm.g.filter(x=>x!==g):[...hm.g,g];hmChanged();}
-function hmSet(k,v){hm[k]=typeof v==='boolean'?!hm[k]:(hm[k]===v?'':v);hmChanged();}
-function hmClear(){hm={g:[],len:'',fmt:'',nota:false,otro:false,saga:false};hmChanged();}
-function hmOn(){return hm.g.length+!!hm.len+!!hm.fmt+hm.nota+hm.otro+hm.saga;}
-function hmFits(r){
+const HM_LEN={corto:['Corto','menos de 250 págs.',p=>p>0&&p<250],medio:['Medio','250 a 450',p=>p>=250&&p<=450],largo:['Largo','más de 450',p=>p>450]};
+const hmNew=()=>({g:[],len:'',fmt:'',nota:false,otro:false});
+let hm=hmNew(),hmF=null,hmMem={},_hmAllNext=false;
+function hmOn(f=hm){return f.g.length+!!f.len+!!f.fmt+f.nota+f.otro;}
+function hmFits(r,f=hm){
   const b=r.b,o=other(user);
-  if(hm.g.length&&!getGenres(b).some(g=>hm.g.includes(g)))return false;
-  if(hm.len&&!HM_LEN[hm.len][1](getPages(b)))return false;
-  if(hm.fmt&&!(hm.fmt==='fisico'?hasFisico(b):hasDigital(b)))return false;
-  if(hm.nota&&getGbR(b)<8)return false;
-  if(hm.otro&&!(isRead(b,o)&&getMyR(b,o)>=7||getNotifs(user).some(n=>n.bookId===b.id)))return false;
-  if(hm.saga&&!b.coleccion)return false;
+  if(f.g.length&&!getGenres(b).some(g=>f.g.includes(g)))return false;
+  if(f.len&&!HM_LEN[f.len][2](getPages(b)))return false;
+  if(f.fmt&&!(f.fmt==='fisico'?hasFisico(b):hasDigital(b)))return false;
+  if(f.nota&&getGbR(b)<8)return false;
+  if(f.otro&&!(isRead(b,o)&&getMyR(b,o)>=7||getNotifs(user).some(n=>n.bookId===b.id)))return false;
   return true;
+}
+// Las tres propuestas se mantienen todo el día; al día siguiente, o al pedir otras, cambian.
+// Lo ya enseñado no vuelve a salir en 30 días mientras queden libros por enseñar.
+const hmDay=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+function hmStore(){try{const x=JSON.parse(lsGet('cx-pick','{}'));return isObj(x)?x:{};}catch(e){return{};}}
+function hmKind(r){const w=r.why[0];return /^(📌|📩|📚|⭐|👫)/u.test(w)?'seguir':/^(🎭|✍️)/u.test(w)?'gusto':'nuevo';}
+function hmDraw(pool){ // al azar, con más papeletas para lo que mejor encaja
+  let best=null,bk=-1;
+  for(const r of pool){const k=Math.pow(Math.random(),1/(4+Math.max(0,r.s)));if(k>bk){bk=k;best=r;}}
+  return best;
+}
+function hmPick(fit,renew){
+  const on=hmOn(),key=user+JSON.stringify(hm),today=hmDay(),st=hmStore();
+  const me=isObj(st[user])?st[user]:{},seen=isObj(me.seen)?me.seen:{};
+  for(const id in seen)if(today-seen[id]>30)delete seen[id];
+  const mem=on?(hmMem[key]||(hmMem[key]={ids:[],seen:{}})):{ids:me.d===today&&Array.isArray(me.ids)?me.ids:[],seen};
+  const by=new Map(fit.map(r=>[r.b.id,r]));
+  const out=renew?[]:mem.ids.map(id=>by.get(id)).filter(Boolean).slice(0,3);
+  const last=new Set(mem.ids);
+  if(out.length<3){
+    const kinds=['seguir','gusto','nuevo'];
+    while(out.length<3){
+      const used=new Set(out.map(r=>r.b.id)),free=fit.filter(r=>!used.has(r.b.id));
+      if(!free.length)break;
+      let pool=free.filter(r=>!mem.seen[r.b.id]);
+      if(!pool.length){const cur=new Set([...used,...last]);mem.seen={};pool=free.filter(r=>!cur.has(r.b.id));if(!pool.length)pool=free;}
+      const whole=pool.filter(r=>!r.mid);if(whole.length)pool=whole; // no proponer una saga por la mitad
+      if(!on){
+        const k=kinds.find(k=>!out.some(r=>hmKind(r)===k)),same=pool.filter(r=>hmKind(r)===k);if(same.length)pool=same;
+      }
+      const gs=new Set(out.flatMap(r=>getGenres(r.b).slice(0,1))),au=new Set(out.map(r=>r.b.autor));
+      const mix=pool.filter(r=>!au.has(r.b.autor)&&(on||!gs.has(getGenres(r.b)[0])));if(mix.length)pool=mix;
+      const r=hmDraw(pool);out.push(r);mem.seen[r.b.id]=today;
+    }
+    mem.ids=out.map(r=>r.b.id);
+    if(!on){st[user]={d:today,ids:mem.ids,seen:mem.seen};lsSet('cx-pick',JSON.stringify(st));}
+  }
+  return out;
+}
+function hmMore(){renderHomePick(true);document.getElementById('home-pick').scrollIntoView({block:'start',behavior:'smooth'});}
+function hmClear(){hm=hmNew();renderHomePick();}
+function hmSummary(){return [...hm.g,hm.len&&HM_LEN[hm.len][0],hm.fmt==='fisico'?'En papel':hm.fmt==='digital'?'Digital':'',hm.nota&&'Buena nota',hm.otro&&`Le gustó a ${UNAME[other(user)]}`].filter(Boolean).join(' · ');}
+// Ventana para elegir: todas las opciones a la vista, sin deslizar
+function hmOpen(){hmF={...hm,g:[...hm.g]};hmSheet();openSheet('ov-hm');}
+function hmTog(k,v){if(k==='g')hmF.g=hmF.g.includes(v)?hmF.g.filter(x=>x!==v):[...hmF.g,v];else if(typeof hmF[k]==='boolean')hmF[k]=!hmF[k];else hmF[k]=hmF[k]===v?'':v;hmSheet();}
+function hmApply(){hm=hmF;closeSheet('ov-hm');renderHomePick();}
+function hmSheet(){
+  const body=ensureSheet('ov-hm','¿Qué te apetece?'),all=scoreBooks(user),cnt={};
+  all.forEach(r=>getGenres(r.b).forEach(g=>cnt[g]=(cnt[g]||0)+1));
+  const gs=Object.keys(cnt).filter(g=>cnt[g]>=3||hmF.g.includes(g)).sort((a,b)=>cnt[b]-cnt[a]);
+  const n=all.filter(r=>hmFits(r,hmF)).length;
+  const c=(on,l,fn,sub)=>`<button class="hm-chip ${on?'on':''}" aria-pressed="${!!on}" onclick="${fn}">${l}${sub?`<small>${sub}</small>`:''}</button>`;
+  body.innerHTML=`<div class="hm-f">
+    <div class="hm-q">Tema</div><div class="hm-wrap">${gs.map(g=>c(hmF.g.includes(g),esc(g),`hmTog('g',${jsq(g)})`)).join('')}</div>
+    <div class="hm-q">Largo</div><div class="hm-3">${Object.entries(HM_LEN).map(([k,v])=>c(hmF.len===k,v[0],`hmTog('len','${k}')`,v[1])).join('')}</div>
+    <div class="hm-q">Formato</div><div class="hm-3">${c(hmF.fmt==='fisico','En papel',"hmTog('fmt','fisico')")}${c(hmF.fmt==='digital','Digital',"hmTog('fmt','digital')")}</div>
+    <div class="hm-q">Además</div><div class="hm-wrap">${c(hmF.otro,`Le gustó a ${UNAME[other(user)]}`,"hmTog('otro')")}${c(hmF.nota,'Buena nota de lectores',"hmTog('nota')")}</div>
+  </div><div class="hm-go"><button class="btn btn-p" ${n?'':'disabled'} onclick="hmApply()">${!n?'Ningún libro cumple todo eso':hmOn(hmF)?`Ver propuestas (${n} ${n===1?'libro':'libros'})`:'Me da igual, sorpréndeme'}</button></div>`;
 }
 function homeHdr(p){ // la cabecera con el cambio de usuario acompaña a Inicio y a Biblioteca
   const h=document.querySelector('.hdr');if(h&&(p==='home'||p==='lib'))document.getElementById('page-'+p).prepend(h);
 }
 function renderHome(){renderReadingStrip();renderRecBanner();renderHomePick();}
-function renderHomePick(){
+function renderHomePick(renew){
   const el=document.getElementById('home-pick');if(!el)return;
-  _pickFmt='';const all=scoreBooks(user);
-  const cnt={};all.forEach(r=>getGenres(r.b).forEach(g=>cnt[g]=(cnt[g]||0)+1));
-  const gs=Object.keys(cnt).filter(g=>cnt[g]>=3||hm.g.includes(g)).sort((a,b)=>cnt[b]-cnt[a]);
-  hm.g.forEach(g=>{if(!gs.includes(g))gs.push(g);});
-  const fit=all.filter(hmFits);
-  let list=fit.filter(r=>!hmSkip.has(r.b.id));
-  if(!list.length&&fit.length){hmSkip.clear();list=fit;}
-  const chip=(on,l,fn)=>`<button class="hm-chip ${on?'on':''}" aria-pressed="${!!on}" onclick="${fn}">${l}</button>`;
-  const left=[...el.querySelectorAll('.hm-row')].map(r=>r.scrollLeft);
-  let h=`<div class="hm"><div class="hm-h">¿Qué te apetece leer?</div>
-    <div class="hm-n"><span>${hmOn()?`${fit.length} ${fit.length===1?'libro encaja':'libros encajan'}`:`${fit.length} libros sin leer. Toca lo que te apetezca.`}</span>${hmOn()?'<button class="hm-clr" onclick="hmClear()">Quitar filtros</button>':''}</div>
-    <div class="hm-row">${gs.map(g=>chip(hm.g.includes(g),esc(g),`hmGenre(${jsq(g)})`)).join('')}</div>
-    <div class="hm-row">${Object.entries(HM_LEN).map(([k,v])=>chip(hm.len===k,v[0],`hmSet('len','${k}')`)).join('')}${chip(hm.fmt==='fisico','En papel',"hmSet('fmt','fisico')")}${chip(hm.fmt==='digital','Digital',"hmSet('fmt','digital')")}</div>
-    <div class="hm-row">${chip(hm.nota,'★ Buena nota',"hmSet('nota',true)")}${chip(hm.otro,`Le gustó a ${UNAME[other(user)]}`,"hmSet('otro',true)")}${chip(hm.saga,'De una saga',"hmSet('saga',true)")}</div>`;
-  if(!list.length)h+=`<div class="hm-card" style="text-align:center"><div style="font-size:15px;color:var(--t1);font-weight:600">Ningún libro sin leer cumple todo eso</div><div class="hm-meta" style="margin:6px 0 12px">Quita algún filtro y vuelve a probar.</div><button class="btn btn-s" style="width:100%" onclick="hmClear()">Quitar filtros</button></div>`;
-  else{
-    const r=list[0],b=r.b,n=getGbR(b),pg=getPages(b),syn=synCache[b.id]||'',nx=getStatus(b)==='next';
-    const why=r.why.filter(w=>!w.startsWith('★')&&!w.startsWith('🎲'))[0];
-    h+=`<div class="hm-card" data-book-id="${b.id}">
-      <div class="hm-top" onclick="openDetail(${b.id})" role="button" tabindex="0">
-        <div class="hm-cov"><div class="tbg" style="background:${bg(b)}"></div>${imgHtml(b)}<span class="tem">${em(b)}</span></div>
-        <div style="min-width:0;flex:1"><div class="hm-tit">${esc(b.titulo)}</div><div class="hm-aut">${esc(b.autor||'Autor desconocido')}</div>
-          <div class="hm-meta">${[getGenres(b).slice(0,2).map(esc).join(', '),(pg?`${pg} págs. · `:'')+fmtLabel(b),b.coleccion?esc(b.coleccion)+(b.coleccion_orden?' '+esc(b.coleccion_orden):''):''].filter(Boolean).join('<br>')}</div>
-          ${n?`<div class="hm-meta" style="color:var(--t1);font-weight:700">★ ${n}/10 <span style="font-weight:400;color:var(--t3)">${gbSrc(b)}</span></div>`:''}
-        </div>
-      </div>
-      ${why?`<div class="hm-why">${esc(why)}</div>`:''}
-      ${syn?`<div class="hm-syn ${_hmOpen?'open':''}" onclick="_hmOpen=this.classList.toggle('open')">${esc(syn)}</div>`:''}
-      <div class="hm-btns">${canEdit(user)?`<button class="btn btn-p" onclick="pickStart(${b.id})">Empezar</button>${nx?'':`<button class="btn btn-s" onclick="hmLater(${b.id})">Para luego</button>`}`:''}<button class="btn btn-s" onclick="hmNext(${b.id})">Otro</button></div>
-    </div>`;
-    const more=list.slice(1,11);
-    if(more.length)h+=`<div class="hm-sec">También encajan</div><div class="hm-covs">${more.map(x=>hmMini(x.b)).join('')}</div>`;
-  }
+  _pickFmt='';const fit=scoreBooks(user).filter(r=>hmFits(r)),on=hmOn(),list=hmPick(fit,renew===true);
+  let h=`<div class="hm"><div class="hm-h">${on?'Para lo que te apetece':'Hoy te propongo'}</div>
+    <div class="hm-n">${list.length?'Toca un libro para ver de qué va.':''}</div>`;
+  if(!list.length)h+=`<div class="hm-card" style="text-align:center;padding:20px 16px;color:var(--t2)">${on?'Ningún libro sin leer cumple todo eso.':'No te queda nada sin leer. ¡Toca añadir libros!'}</div>`;
+  else h+=list.map(hmRow).join('');
+  if(fit.length>3)h+=`<button class="btn btn-p hm-big" onclick="hmMore()">Enséñame otros tres</button>`;
+  h+=on?`<div class="hm-sel"><button onclick="hmOpen()"><small>Has elegido (${fit.length} ${fit.length===1?'libro':'libros'})</small>${esc(hmSummary())}</button><button class="hm-clr" onclick="hmClear()">Quitar</button></div>`
+    :`<button class="btn btn-s hm-big" onclick="hmOpen()">Elegir por tema, largo…</button>`;
   const nexts=books.filter(b=>getStatus(b)==='next');
-  if(nexts.length)h+=`<div class="hm-sec">Tus próximas lecturas</div><div class="hm-covs">${nexts.map(hmMini).join('')}</div>`;
+  if(nexts.length){const sh=_hmAllNext?nexts:nexts.slice(0,6);
+    h+=`<div class="hm-sec">Guardados para luego</div><div class="hm-grid">${sh.map(hmMini).join('')}</div>${nexts.length>6?`<button class="ad-man" onclick="_hmAllNext=!_hmAllNext;renderHomePick()">${_hmAllNext?'Ver menos':`Ver los ${nexts.length}`}</button>`:''}`;}
   if(getGeminiKey())h+=`<button class="ad-man" onclick="openReco()">Pedirlo con mis palabras</button>`;
   el.innerHTML=h+'</div>';
-  el.querySelectorAll('.hm-row').forEach((r,i)=>{r.scrollLeft=left[i]||0;});
   observeCovers(el);
 }
+function hmRow(r){
+  const b=r.b,pg=getPages(b),syn=synCache[b.id]||'',g=getGenres(b)[0];
+  const why=(r.why.find(w=>!/^(★|🎲)/u.test(w))||(hmOn()?'':'Para descubrir algo distinto')).replace(/^(?:\p{Extended_Pictographic}\uFE0F?)\s*/u,'');
+  return`<div class="hm-card" data-book-id="${b.id}" onclick="openDetail(${b.id})" role="button" tabindex="0">
+    <div class="hm-cov"><div class="tbg" style="background:${bg(b)}"></div>${imgHtml(b)}<span class="tem">${em(b)}</span></div>
+    <div class="hm-txt">${why?`<div class="hm-why">${esc(why)}</div>`:''}<div class="hm-tit">${esc(b.titulo)}</div>
+      <div class="hm-meta">${[esc(b.autor||''),g?esc(g):'',pg?`${pg}&nbsp;págs.`:''].filter(Boolean).join(' · ')}</div>
+      ${syn?`<div class="hm-syn">${esc(syn)}</div>`:''}</div></div>`;
+}
 function hmMini(b){const n=getGbR(b);return`<div class="hm-mini" data-book-id="${b.id}" onclick="openDetail(${b.id})" role="button" tabindex="0"><div class="hm-cov"><div class="tbg" style="background:${bg(b)}"></div>${imgHtml(b)}<span class="tem">${em(b)}</span></div><div class="hm-mini-t">${esc(b.titulo)}</div>${n?`<div class="hm-mini-n">★ ${n}</div>`:''}</div>`;}
-function hmNext(id){hmSkip.add(id);_hmOpen=false;renderHomePick();}
-function hmLater(id){hmSkip.add(id);_hmOpen=false;setStatus(id,user,'next');}
 
 // ════════════════════════════════════════════════════
 //  AÑADIR: se busca, se toca y ya está
