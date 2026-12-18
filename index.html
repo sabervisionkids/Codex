@@ -135,6 +135,7 @@ button{cursor:pointer}
 .srch-in::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
 /* Mientras se busca solo quedan el buscador y los resultados */
 body.searching #page-lib .hdr,body.searching #page-lib .pills-wrap{display:none}
+#page-lib:has(.fdrawer.on) .pills-wrap{display:none}
 
 /* PILLS */
 .pills-wrap{padding:8px 16px 6px}
@@ -1000,11 +1001,18 @@ onAuthStateChanged(_auth, async fbUser => {
         <button class="pill" data-pill="read" onclick="setPill('read')">Leídos</button>
         <button class="pill" data-pill="reading" onclick="setPill('reading')">Leyendo</button>
         <button class="pill" data-pill="next" onclick="setPill('next')">Próximas</button>
-        <button class="pill" data-pill="unread" onclick="setPill('unread')">Por leer</button>
+        <button class="pill" data-pill="unread" onclick="setPill('unread')">No leídos</button>
       </div>
     </div>
   </div>
   <div class="fdrawer" id="fdrawer">
+    <div class="frow"><div class="flbl">Lectura</div><div class="fpills">
+      <button class="fpill on" data-pill="all" onclick="setPill('all')">Todos</button>
+      <button class="fpill" data-pill="read" onclick="setPill('read')">Leídos</button>
+      <button class="fpill" data-pill="unread" onclick="setPill('unread')">No leídos</button>
+      <button class="fpill" data-pill="reading" onclick="setPill('reading')">Leyendo</button>
+      <button class="fpill" data-pill="next" onclick="setPill('next')">Próximas</button>
+    </div></div>
     <div class="frow"><div class="flbl">Formato</div><div class="fpills">
       <button class="fpill on" data-fmt="all" onclick="setFormat('all')">Todos</button>
       <button class="fpill" data-fmt="fisico" onclick="setFormat('fisico')">📗 Físico</button>
@@ -1991,7 +1999,7 @@ function clearSearch(){const i=document.getElementById('sq');i.value='';document
 // ════════════════════════════════════════════════════
 //  FILTROS
 // ════════════════════════════════════════════════════
-const PILL_LBL={all:'Todos',read:'Leídos',reading:'Leyendo',next:'Próximas',unread:'Por leer',physical:'Físico',digital:'Digital',sagas:'Sagas'};
+const PILL_LBL={all:'Todos',read:'Leídos',reading:'Leyendo',next:'Próximas',unread:'No leídos',physical:'Físico',digital:'Digital',sagas:'Sagas'};
 function setPill(p){pill=p;document.querySelectorAll('[data-pill]').forEach(el=>el.classList.toggle('on',el.dataset.pill===p));visible=PAGE;renderLib();}
 function setFN(n){fN=n;document.querySelectorAll('[data-fn]').forEach(el=>el.classList.toggle('on',+el.dataset.fn===n));visible=PAGE;renderLib();}
 function setSort(s){fSort=s;lsSet('cx-sort',s);if(s==='rand')books=shuffle([...books]);document.querySelectorAll('[data-sort]').forEach(el=>el.classList.toggle('on',el.dataset.sort===s));visible=PAGE;renderLib();}
@@ -2006,7 +2014,7 @@ function clearFilters(keepQ){
 }
 function updateFiltCount(){
   const q=document.getElementById('sq')?.value.trim(),a=document.getElementById('fautor')?.value,c=document.getElementById('fcol')?.value;
-  const n=[fN>0,!!a,!!c,fFormat!=='all',fTag!=='all',!!activeGenre].filter(Boolean).length;  // filtros del panel (la búsqueda y las pastillas ya se ven)
+  const n=[pill!=='all',fN>0,!!a,!!c,fFormat!=='all',fTag!=='all',!!activeGenre].filter(Boolean).length;  // filtros puestos; la búsqueda ya se ve
   const el=document.getElementById('fcnt');if(n>0){el.textContent=n;el.style.display='inline';}else el.style.display='none';
 }
 function filterByAuthor(autor){
