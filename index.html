@@ -265,6 +265,9 @@ body.searching #page-lib .hdr,body.searching #page-lib .pills-wrap{display:none}
 .lt-meta{font-size:12.5px;color:var(--t2)}
 .lt-act{display:flex;gap:8px;margin-top:9px}
 .lt-go{border-radius:20px;font-size:13px;font-weight:700;padding:9px 15px;border:1px solid var(--gbd);background:var(--gbg);color:var(--gold)}
+.dr-n{font-size:15px;line-height:1.55;color:var(--t1);padding:6px 20px}
+.dr-n ul{margin:6px 0 0;padding-left:20px;color:var(--t2);font-size:14px}
+.dr-f{padding:12px 20px;border-top:1px solid var(--bd)}.dr-f small{display:block;color:var(--t3);font-size:12.5px;margin-bottom:8px;overflow-wrap:anywhere}.dr-f .fin{margin-bottom:8px}
 .inst{margin:8px 20px 12px;padding-left:22px;font-size:15px;line-height:1.5;color:var(--t1)}.inst li{margin-bottom:10px}
 .inst-n{font-size:13px;line-height:1.5;color:var(--t2);padding:14px 20px 4px}
 .login-inst{background:none;border:none;color:var(--gold);font-size:14px;font-weight:600;padding:14px;margin-top:10px}
@@ -854,6 +857,7 @@ window._metaSave = async batch => {
     try{ await setDoc(_metaRef(i), parts[i], { merge:true }); }catch(e){ console.warn('meta write', e); }
   }
 };
+window._fbToken = () => _auth.currentUser ? _auth.currentUser.getIdToken() : Promise.resolve('');
 const sync = st => window._syncState && window._syncState(st);
 
 // Siempre ventana de Google (popup). La redirección no sirve aquí: el login de Firebase
@@ -1117,6 +1121,16 @@ onAuthStateChanged(_auth, async fbUser => {
     <div id="perfil-hero-wrap"></div>
     <div class="perfil-section">
       <div class="perfil-card">
+        <div class="perfil-row" data-epub onclick="bringBooks()" role="button" tabindex="0">
+          <span class="perfil-row-ico">📥</span>
+          <div class="perfil-row-inf"><div class="perfil-row-tit">Traer libros nuevos</div><div class="perfil-row-sub">De la carpeta «Nuevos» de Drive</div></div>
+          <span class="perfil-row-arr">›</span>
+        </div>
+        <div class="perfil-row" data-epub onclick="openKindle()" role="button" tabindex="0">
+          <span class="perfil-row-ico">📖</span>
+          <div class="perfil-row-inf"><div class="perfil-row-tit">Mi Kindle</div><div class="perfil-row-sub" id="perfil-kd-sub"></div></div>
+          <span class="perfil-row-arr">›</span>
+        </div>
         <div class="perfil-row" id="perfil-inst" onclick="openInstall()" role="button" tabindex="0">
           <span class="perfil-row-ico">📲</span>
           <div class="perfil-row-inf"><div class="perfil-row-tit">Poner Codex en el móvil</div><div class="perfil-row-sub">Con su icono, como una app más</div></div>
@@ -1635,6 +1649,7 @@ function renderPerfil(){
   const yr=document.getElementById('perfil-year-tit');if(yr)yr.textContent=`Vuestro ${curYear()} en libros`;
   const lo=document.getElementById('perfil-loan-sub');if(lo){const n=books.filter(getLoan).length;lo.textContent=n?`${n} ${n===1?'libro':'libros'} fuera de casa`:'Ninguno prestado ahora mismo';}
   const ci=document.getElementById('perfil-cita-sub');if(ci){const n=allCitas().length;ci.textContent=n?`${n} ${n===1?'cita guardada':'citas guardadas'}`:'Guarda frases desde la ficha del libro';}
+  document.querySelectorAll('[data-epub]').forEach(e=>e.style.display=EPUB_URL?'':'none');const kd=document.getElementById('perfil-kd-sub');if(kd)kd.textContent=kindleAddr()||'Sin configurar · toca para ponerlo';
   const adm=document.getElementById('admin-section');if(adm)adm.style.display=isAdmin()?'block':'none';
   const sub=(id,ok,n)=>{const e=document.getElementById(id);if(e)e.textContent=ok?'Clave configurada ✓ · toca para cambiarla':'Configurar clave de '+n;};
   {const m=metaStats(),e=document.getElementById('perfil-meta-sub');if(e)e.textContent=`${m.cov} de ${m.total} con portada · ${m.syn} con sinopsis${m.pend?` · faltan ${m.pend} por buscar (toca)`:''}`;}
@@ -2455,6 +2470,7 @@ function renderDetailShell(b){
       ${getLoan(b)?loanHtml(b):''}
       <div class="det-actions">
         ${isWish?`<button class="own-btn" onclick="markOwned(${b.id})">✓ Ya lo tengo</button>`:''}
+        ${getEpub(b.id)&&EPUB_URL?`<button class="own-btn" id="kd-btn" onclick="sendKindle(${b.id})">Enviar al Kindle</button>`:''}
         <button class="det-act edit" onclick="openEdit(${b.id})">✏️ Editar</button>
         <button class="det-act" onclick="openCoverSheet(${b.id})">🖼️ Portada</button>
         ${fixCov(b.id)&&FIX[b.id].s?'':`<button class="det-act" onclick="refetchBook(${b.id})" title="Volver a buscar portada, sinopsis y nota">🔄 Datos</button>`}
@@ -3810,6 +3826,143 @@ if('IntersectionObserver' in window){
 }
 window._syncState('');
 switchUser(user);
+// ── LIBROS DE DRIVE Y KINDLE ─────────────────────────
+// El programa de Google comprueba quién eres antes de hacer nada; aquí solo va su dirección.
+const EPUB_URL='https://script.google.com/macros/s/AKfycbwMVqLjKpM53R1ASWCSb8PtPIEu-c4wdQjGUlr9_ywOW3ESCESJDwh7XrSGzUF4p6WDbA/exec';
+const getEpub=id=>ov.__epub?.[id]||'';
+const kindleAddr=()=>String(ov.__kindle?.[myUser()]||'');
+function linkEpub(id,f){if(!ov.__epub)ov.__epub={};ov.__epub[id]=f;touchBook('__epub');}
+async function drive(accion,datos){
+  if(!navigator.onLine)throw new Error('No hay conexión');
+  const token=await window._fbToken?.();if(!token)throw new Error('Entra primero con tu cuenta de Google');
+  let r;try{r=await(await fetch(EPUB_URL,{method:'POST',body:JSON.stringify({...datos,accion,token})})).json();}
+  catch(e){throw new Error('Drive no responde. Prueba otra vez en un momento');}
+  if(r.error)throw new Error(r.error);
+  return r;
+}
+// «Autor/Saga/Saga 2. Título.epub» → datos del libro
+function parseRuta(ruta){
+  const p=ruta.normalize('NFC').split('/'),f=p.pop().replace(/\.epub$/i,'').trim(),saga=p[1]||'';
+  const m=saga&&f.match(/^(.*?)\s+(\d+(?:\.\d+)?)\.\s+(.+)$/);
+  return{autor:p[0]||'',titulo:m?m[3]:f,saga:m?saga:'',orden:m?m[2]:'',completo:f};
+}
+function findEpubBook(x){
+  const ks=[...new Set([x.titulo,x.completo].filter(Boolean).map(t=>bookKey({titulo:t})))];
+  const c=books.filter(b=>ks.includes(bookKey(b))&&sameAuthor({autor:x.autor},b));
+  return c.find(b=>isOwned(b)&&!getEpub(b.id))||c.find(isOwned)||c[0];
+}
+function canonAuthor(list){
+  const a=(list||[]).map(n=>{const p=n.split(',');return(p.length===2?p[1]+' '+p[0]:n).replace(/\s+/g,' ').trim();}).filter(Boolean).slice(0,2).join(' y ');
+  const k=norm(a),w=k.split(' ').length,all=[...new Set(books.map(b=>b.autor).filter(Boolean))];
+  const ex=all.find(x=>norm(x)===k);if(ex)return ex;
+  const c=w>1?all.filter(x=>norm(x).startsWith(k+' ')):[];return c.length===1?c[0]:a;
+}
+const okTitle=t=>t&&t.length>1&&t.length<130&&!/_|\.epub|\.pdf|www\.|https?:|desconocid|unknown|sin t[ií]tulo|untitled/i.test(t)&&!(t.length>6&&t===t.toUpperCase()&&/\p{L}{3}/u.test(t));
+// Un libro con archivo: si era deseo ya lo tenéis; si lo teníais en papel, pasa a «ambos».
+function ownDigital(b){
+  if(!isOwned(b)){b.pendiente_lista=false;b.formato='digital';saveBookOv(b);['m','j'].forEach(u=>{if(ov[b.id]?.[u]?.status==='wish')setOv(b.id,u,{status:'unread'});});}
+  else if(b.formato==='fisico'){b.formato='ambos';saveBookOv(b);}
+}
+let _epId=0;
+function addFromEpub(x){
+  const id=_epId=Math.max(Date.now(),_epId+1);
+  const nb={id,added:id,autor:x.autor,titulo:x.titulo,leido_manuel:false,leido_mj:false,formato:'digital',coleccion:x.saga||null,coleccion_orden:x.orden||null,pendiente_lista:false};
+  books.unshift(nb);saveBookOv(nb);
+  const g=gbCache[id]={t:id};if(x.syn)g.syn=synCache[id]=cleanSyn(x.syn);if(x.isbn)g.isbn=x.isbn;
+  return nb;
+}
+let _dr=null;
+async function bringBooks(){
+  const body=ensureSheet('ov-drive','Traer libros nuevos');
+  const say=t=>{body.innerHTML=`<div class="dr-n">${t}</div>`;};
+  openSheet('ov-drive');
+  if(_dr?.busy)return;
+  _dr={busy:true,add:[],own:[],dup:[],rev:[],err:[],left:0};
+  say('Mirando la carpeta de Drive…');
+  try{
+    const r=await drive('lista'),linked=new Set(Object.values(ov.__epub||{}));_dr.left=r.quedan||0;
+    for(const f of r.ordenados){ // los que ya están en su sitio: solo se enlazan
+      if(linked.has(f.id))continue;
+      const x=parseRuta(f.ruta);place(x,f.id);
+    }
+    const ok=[];
+    for(const f of r.nuevos){
+      if(linked.has(f.id))continue;
+      const x={id:f.id,nombre:f.nombre,titulo:(f.titulo||'').trim(),autor:canonAuthor(f.autores),saga:f.saga||'',orden:String(f.orden||'').replace(/\.0+$/,''),syn:f.sinopsis||'',isbn:f.isbn||''};
+      if(!x.orden)x.saga='';
+      okTitle(x.titulo)&&okTitle(x.autor)?ok.push(x):_dr.rev.push(x);
+    }
+    if(ok.length){say(`Guardando ${ok.length} ${ok.length===1?'libro':'libros'}…`);await saveNew(ok);}
+  }catch(e){_dr.fail=e.message;}
+  _dr.busy=false;finishBring();
+}
+function place(x,file){
+  const b=findEpubBook(x);
+  if(b){if(getEpub(b.id)&&getEpub(b.id)!==file){_dr.dup.push(b.titulo);return;}const was=isOwned(b);linkEpub(b.id,file);ownDigital(b);if(!was)_dr.own.push(b.titulo);return;}
+  const nb=addFromEpub(x);linkEpub(nb.id,file);_dr.add.push(nb);
+}
+async function saveNew(list){
+  const go=[];
+  for(const x of list){const b=findEpubBook(x);if(b&&getEpub(b.id))_dr.dup.push(x.titulo);else{if(b&&isOwned(b)){x.autor=b.autor||x.autor;x.titulo=b.titulo;}go.push(x);}}
+  if(!go.length)return;
+  const r=await drive('guardar',{libros:go.map(({id,titulo,autor,saga,orden})=>({id,titulo,autor,saga,orden}))});
+  for(const y of r.libros||[]){const x=go.find(g=>g.id===y.id);if(!x)continue;
+    if(y.ok)place(x,y.id);else if(y.repetido)_dr.dup.push(x.titulo);else _dr.err.push(`${x.titulo}: ${y.error}`);}
+}
+function finishBring(){
+  books=dropOwnedWishes(books);persist();persistGbCache();buildFilterOptions();rerenderCurrent();
+  const d=_dr,n=d.add.length,li=a=>`<ul>${a.slice(0,12).map(t=>`<li>${esc(t)}</li>`).join('')}${a.length>12?`<li>y ${a.length-12} más</li>`:''}</ul>`;
+  const p=[];
+  if(d.fail)p.push(`⚠️ ${esc(d.fail)}`);
+  if(n)p.push(`📚 ${n===1?'1 libro añadido':n+' libros añadidos'}${li(d.add.map(b=>b.titulo))}`);
+  if(d.own.length)p.push(`⭐ Eran deseos y ya los tenéis${li(d.own)}`);
+  if(d.dup.length)p.push(`Ya los teníais, los dejo donde están${li(d.dup)}`);
+  if(d.err.length)p.push(`⚠️ No he podido guardar${li(d.err)}`);
+  if(d.left)p.push(`Quedan ${d.left} más. Vuelve a pulsar para seguir.`);
+  if(!p.length&&!d.rev.length)p.push('No hay libros nuevos. Déjalos en la carpeta «Nuevos» de Drive y vuelve a pulsar.');
+  if(d.rev.length)p.push(d.rev.length===1?'Este archivo no dice bien su título o su autor. Complétalo:':'Estos archivos no dicen bien su título o su autor. Complétalos:');
+  ensureSheet('ov-drive','Traer libros nuevos').innerHTML=p.map(t=>`<div class="dr-n">${t}</div>`).join('')+d.rev.map((x,i)=>`<form class="dr-f" onsubmit="event.preventDefault();saveReview(${i},this)"><small>${esc(x.nombre)}</small>
+    <input class="fin" name="t" aria-label="Título" placeholder="Título" required value="${esc(x.titulo)}"><input class="fin" name="a" aria-label="Autor" placeholder="Autor" required value="${esc(x.autor)}"><button class="btn btn-p" style="width:100%">Guardar</button></form>`).join('');
+  d.add.filter(b=>covCache[b.id]===undefined).reduce((q,b)=>q.then(()=>fetchData(b)).then(()=>{shareMeta(b.id);refreshOpenDetail(b.id);}).catch(()=>{}),Promise.resolve()).then(()=>n&&rerenderCurrent());
+}
+async function saveReview(i,f){
+  const x=_dr.rev[i];if(!x||_dr.busy)return;
+  const b=f.querySelector('button');b.disabled=true;b.textContent='Guardando…';
+  x.titulo=f.t.value.trim();x.autor=canonAuthor([f.a.value.trim()]);
+  _dr={..._dr,busy:true,fail:'',add:[],own:[],dup:[],err:[]};
+  let done=true;try{await saveNew([x]);}catch(e){_dr.fail=e.message;done=false;}
+  if(done&&!_dr.err.length)_dr.rev.splice(i,1);
+  _dr.busy=false;finishBring();
+}
+let _kdNext=0;
+function openKindle(next){
+  _kdNext=next||0;
+  if(authEmail&&user!==myUser())switchUser(myUser());
+  const from=ADMIN;
+  ensureSheet('ov-kindle','Mi Kindle').innerHTML=`<ol class="inst"><li>En la web de <b>Amazon</b>, entra en <b>Gestionar contenido y dispositivos</b> → <b>Preferencias</b> → <b>Configuración de documentos personales</b>.</li>
+    <li>Ahí verás la dirección de tu Kindle, que acaba en <b>@kindle.com</b>. Cópiala aquí abajo.</li>
+    <li>En esa misma página, en la lista de correos autorizados, añade <b style="overflow-wrap:anywhere">${esc(from)}</b>. Sin esto, Amazon no deja pasar los libros.</li></ol>
+    <form style="padding:0 20px" onsubmit="event.preventDefault();saveKindle(this.v.value)"><input class="fin" name="v" type="email" autocapitalize="none" autocomplete="off" aria-label="Dirección de tu Kindle" placeholder="nombre@kindle.com" value="${esc(kindleAddr())}"><div style="height:12px"></div><button class="btn btn-p" style="width:100%">Guardar</button></form>`;
+  openSheet('ov-kindle');
+}
+function saveKindle(v){
+  v=v.trim().toLowerCase();
+  if(v&&!/^[^\s@,;<>]+@kindle\.com$/.test(v)){showToast('La dirección tiene que acabar en @kindle.com');return;}
+  if(!ov.__kindle)ov.__kindle={};ov.__kindle[myUser()]=v;touchUser('__kindle',myUser());persist();
+  closeSheet('ov-kindle');renderPerfil();showToast(v?'✓ Kindle guardado':'Kindle quitado');
+  const n=_kdNext;_kdNext=0;if(v&&n)sendKindle(n);
+}
+let _kdBusy=false;
+async function sendKindle(id){
+  const b=bookById(id),f=getEpub(id);if(!b||!f||_kdBusy)return;
+  if(!kindleAddr()){openKindle(id);return;}
+  const bt=()=>document.getElementById('kd-btn');_kdBusy=true;if(bt()){bt().disabled=true;bt().textContent='Enviando…';}
+  const open={label:'Abrir en Drive',fn:()=>window.open(`https://drive.google.com/file/d/${encodeURIComponent(f)}/view`,'_blank','noopener')};
+  try{await drive('enviar',{libro:f,a:kindleAddr(),titulo:b.titulo});showToast('📨 Enviado. Llegará a tu Kindle en unos minutos, si tiene wifi');}
+  catch(e){showToast(e.message==='GRANDE'?'Pesa demasiado para el correo. Compártelo desde Drive':'⚠️ '+e.message,open);}
+  _kdBusy=false;if(bt()){bt().disabled=false;bt().textContent='Enviar al Kindle';}
+}
+
 // ── INSTALAR EN EL MÓVIL ─────────────────────────────
 const isApp=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._inst=e;});
