@@ -801,7 +801,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <!-- FIREBASE — separate module script -->
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js';
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js';
 
 const _app = initializeApp({
@@ -818,7 +818,14 @@ let _db;
 try { _db = initializeFirestore(_app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
 catch(e) { _db = initializeFirestore(_app, {}); }
 const _auth = getAuth(_app);
-const _ref = () => doc(_db,'codex','overlays');
+// Documento compartido. El anterior (codex/overlays) queda solo de lectura: así un móvil con una
+// versión antigua no puede escribir con las reglas de fusión viejas.
+const _ref = () => doc(_db,'codex','biblioteca');
+async function _firstUpload(){
+  let old = {};
+  try { const s = await getDoc(doc(_db,'codex','overlays')); if (s.exists()) old = s.data(); } catch(e){ console.warn('fb old', e); }
+  window._mergeOv(old); window._mergeOv({});
+}
 let _unsub = null, _ready = false, _metaUnsubs = [];
 // Portadas, sinopsis y datos de Google se guardan una sola vez para los dos (codex/meta0-3,
 // repartidos en 4 documentos para no acercarse al límite de 1 MB de cada uno).
@@ -880,7 +887,9 @@ onAuthStateChanged(_auth, async fbUser => {
       if (_unsub) _unsub();
       _metaUnsubs.forEach(f=>f());
       _metaUnsubs=[0,1,2,3].map(i=>onSnapshot(_metaRef(i), s => window._onMeta && window._onMeta(s.exists()?s.data():{}, i), e => console.warn('meta listen', e)));      _unsub = onSnapshot(_ref(), snap => {
+        if (window._backupOnce) window._backupOnce();
         if (snap.exists()) window._mergeOv(snap.data());
+        else if (!snap.metadata.fromCache) _firstUpload();
         if (!_ready) { _ready = true; window._fbPersist(); }
         if (!snap.metadata.hasPendingWrites) sync(snap.metadata.fromCache && !navigator.onLine ? 'offline' : 'ok');
       }, e => { console.warn('fb listen', e); sync('error'); });
@@ -1466,6 +1475,11 @@ function touchUser(id,u){if(!ov[id])ov[id]={};ov[id]['_t'+u]=Date.now();markDirt
 function touchBook(id){if(!ov[id])ov[id]={};ov[id]._t=Date.now();markDirty(id,'');}
 function bookFields(o){const c={};for(const f in o){if(f==='m'||f==='j'||f==='_tm'||f==='_tj'||f==='_t')continue;c[f]=o[f];}return c;}
 
+// Apuntes antiguos sin fecha: valen 2 si son de la persona de este móvil y 1 si son de la otra,
+// para que la copia del dueño gane siempre y cualquier cambio con fecha real gane a ambas.
+function legacyT(u){return myUser()===u?2:1;}
+// Copia de este móvil tal como estaba antes de la primera sincronización.
+window._backupOnce=()=>{if(!lsGet('cx-ov5-antes-sync',''))lsSet('cx-ov5-antes-sync',JSON.stringify(ov));};
 window._takeDirty=()=>{
   lsSet('cx-ov5',JSON.stringify(ov));
   if(!dirty.size)return null;
@@ -1474,8 +1488,8 @@ window._takeDirty=()=>{
     const [k,sub]=key.split('\u0001');const e=ov[k];if(!isObj(e))return;
     if(k==='__books'){if(e[sub]!==undefined)(part.__books||(part.__books={}))[sub]=e[sub];return;}
     if(!part[k])part[k]={};
-    if(sub==='m'||sub==='j'){if(e[sub]!==undefined)part[k][sub]=e[sub];part[k]['_t'+sub]=e['_t'+sub]||Date.now();}
-    else{Object.assign(part[k],bookFields(e));part[k]._t=e._t||Date.now();}
+    if(sub==='m'||sub==='j'){if(e[sub]!==undefined)part[k][sub]=e[sub];part[k]['_t'+sub]=e['_t'+sub]||legacyT(sub);}
+    else{Object.assign(part[k],bookFields(e));part[k]._t=e._t||1;}
   });
   dirty.clear();
   return JSON.parse(JSON.stringify(part));
@@ -1500,8 +1514,8 @@ function mergeRemote(remote,opts={}){
     if(!isObj(ov[k])){ov[k]=clone(r);changed=true;if(imp){markDirty(k,'m');markDirty(k,'j');markDirty(k,'');}continue;}
     const l=ov[k];
     for(const u of ['m','j']){
-      if(r[u]===undefined)continue;
-      const rt=r['_t'+u]||0,lt=l['_t'+u]||0;
+      if(r[u]===undefined){if(l[u]!==undefined&&!imp)markDirty(k,u);continue;}
+      const rt=r['_t'+u]||0,lt=l['_t'+u]||(l[u]!==undefined&&!imp?legacyT(u):0);
       if(l[u]===undefined||rt>lt||(rt===lt&&!imp)){
         if(!same(l[u],r[u])){l[u]=clone(r[u]);changed=true;if(imp)markDirty(k,u);}
         if(rt)l['_t'+u]=rt;
@@ -1513,11 +1527,11 @@ function mergeRemote(remote,opts={}){
     const rb=bookFields(r),lbf=bookFields(l),rt=r._t||0,lt=l._t||0;
     if(Object.keys(rb).length){
       if(rt>lt||(rt===lt&&!imp)){
-        if(!same(rb,lbf)){if(rt>lt)for(const f in lbf)if(!(f in rb))delete l[f];Object.assign(l,clone(rb));changed=true;if(imp)markDirty(k,'');}
+        if(!same(rb,lbf)){if(rt>lt)for(const f in lbf)if(!(f in rb)){if(lt)delete l[f];else if(!imp)markDirty(k,'');}Object.assign(l,clone(rb));changed=true;if(imp)markDirty(k,'');}
         if(rt)l._t=rt;
       }else if(lt>rt&&!imp)markDirty(k,'');
       else if(imp){for(const f in rb)if(l[f]===undefined){l[f]=clone(rb[f]);changed=true;markDirty(k,'');}}
-    }else if(lt>0&&Object.keys(lbf).length&&!imp)markDirty(k,'');
+    }else if(Object.keys(lbf).length&&!imp)markDirty(k,'');
   }
   if(!imp){ // lo local que aún no existe en la nube
     for(const k of Object.keys(ov)){
