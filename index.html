@@ -22,7 +22,7 @@
   --gold:#5b9bd5;--gold2:#8bc0f0;--gbg:rgba(91,155,213,.14);--gbd:rgba(91,155,213,.30);
   --mj:#e8654e;--mjbg:rgba(232,101,78,.14);--mjbd:rgba(232,101,78,.30);
   --green:#3dd68c;--gnbg:rgba(61,214,140,.12);--gnbd:rgba(61,214,140,.3);
-  --orange:#ff9f40;--orbg:rgba(255,159,64,.12);--orbd:rgba(255,159,64,.28);
+  --orange:#5cc9c0;--orbg:rgba(92,201,192,.12);--orbd:rgba(92,201,192,.28);
   --red:#c0524a;--rdbg:rgba(192,82,74,.1);--rdbd:rgba(192,82,74,.22);
   --blue:#4d9eff;--blbg:rgba(77,158,255,.12);--blbd:rgba(77,158,255,.3);
   --star:#6aa9e0;
@@ -42,7 +42,7 @@
   --gold:#2b6cb0;--gold2:#4a90d9;--gbg:rgba(43,108,176,.1);--gbd:rgba(43,108,176,.28);
   --mj:#c94a34;--mjbg:rgba(201,74,52,.1);--mjbd:rgba(201,74,52,.28);
   --green:#1a9e5c;--gnbg:rgba(26,158,92,.1);--gnbd:rgba(26,158,92,.3);
-  --orange:#d4780a;--orbg:rgba(212,120,10,.1);--orbd:rgba(212,120,10,.28);
+  --orange:#0f7a72;--orbg:rgba(15,122,114,.1);--orbd:rgba(15,122,114,.28);
   --red:#b04040;--rdbg:rgba(176,64,64,.08);--rdbd:rgba(176,64,64,.2);
   --blue:#0070e0;--blbg:rgba(0,112,224,.1);--blbd:rgba(0,112,224,.3);
   --star:#2b6cb0;
@@ -294,7 +294,7 @@ body.searching #page-lib .hdr,body.searching #page-lib .pills-wrap{display:none}
   width:54px;height:54px;border-radius:50%;
   background:linear-gradient(135deg,var(--gold),var(--gold2));
   border:none;color:#0d0d0f;font-size:26px;
-  box-shadow:0 4px 20px rgba(232,184,75,.45),0 2px 8px rgba(0,0,0,.3);
+  box-shadow:0 4px 20px rgba(91,155,213,.35),0 2px 8px rgba(0,0,0,.3);
   display:flex;align-items:center;justify-content:center;transition:transform .2s;
 }
 .fab:active{transform:scale(.9)}
@@ -765,16 +765,32 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--gold);o
 .hm{padding:14px 16px 0}
 .hm-h{font-family:'Playfair Display',serif;font-size:25px;font-weight:700;color:var(--t1);line-height:1.15}
 .hm-n{font-size:13.5px;color:var(--t2);margin:3px 0 10px}
+.hm-top,.hm-res{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.hm-top .hm-clr,.hm-res .hm-clr{padding:8px 0 8px 12px;white-space:nowrap}
+#hm-find{margin-top:28px;scroll-margin-top:calc(env(safe-area-inset-top) + 14px)}
+.hm-res{font-size:15px;font-weight:700;color:var(--t1);margin-top:6px}
+.hm-list{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--rx);overflow:hidden}
+.hm-row{display:flex;gap:13px;padding:10px 12px;cursor:pointer}.hm-row+.hm-row{border-top:1px solid var(--bd)}.hm-row:active{opacity:.75}
+.hm-row .hm-cov{width:52px;height:78px;border-radius:7px}.hm-row .hm-txt{display:flex;flex-direction:column}
+.hm-row .hm-tit{font-size:15.5px}.hm-row .hm-why{margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-au{font-size:13px;color:var(--t2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-bot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px;font-size:12.5px;color:var(--t2);min-height:22px}
+.hm-bot .hm-kd{margin:0;padding:7px 12px;white-space:nowrap}
+.hm-fs{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--rx);padding:2px 14px;margin-bottom:10px}
+.hm-fr{display:flex;align-items:center;gap:10px;min-height:54px}.hm-fr+.hm-fr{border-top:1px solid var(--bd)}
+.hm-gl{width:66px;flex-shrink:0;font-size:14.5px;font-weight:600;color:var(--t1)}
+.hm-seg,.hm-s{flex:1;min-width:0;height:40px;box-sizing:border-box;background-color:var(--sf);border:1px solid var(--bd);border-radius:11px}
+.hm-seg{display:flex;overflow:hidden}.hm-seg button{flex:1;background:none;border:none;color:var(--t1);font-size:14.5px;font-weight:500;padding:0 4px;white-space:nowrap}
+.hm-seg button+button{border-left:1px solid var(--bd)}.hm-seg button.on{background:var(--gold);color:#0d0d0f;font-weight:700}:root.light .hm-seg button.on{color:#fff}.hm-seg button:disabled{color:var(--t4)}
+.hm-s{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;color:var(--t2);font-family:inherit;font-size:16px;padding:0 32px 0 13px;text-overflow:ellipsis;outline:none}
+.hm-s.on{border-color:var(--gold);color:var(--gold);font-weight:600}.hm-s:focus-visible{border-color:var(--gold)}
+.hm-clr{padding:8px 0 8px 12px;white-space:nowrap}
+#hm-find{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top) + 14px)}
+.hm-res{font-size:14.5px;font-weight:600;color:var(--t1)}
 .hm-clr{background:none;border:none;color:var(--gold);font-size:14px;font-weight:700;padding:12px 14px}
 .hm-wrap{display:flex;flex-wrap:wrap;gap:8px}
 .hm-3{display:flex;gap:8px}.hm-3 .hm-chip{flex:1;padding:10px 4px}
 .hm-chip small{display:block;font-size:11px;font-weight:400;opacity:.75;margin-top:2px}
-.hm-f{padding:0 20px 8px}.hm-q{font-size:14px;font-weight:700;color:var(--t1);margin:16px 0 8px}
-.hm-go{position:sticky;bottom:0;z-index:2;background:var(--bg2);padding:12px 20px 4px}.hm-go .btn{width:100%;padding:15px}.hm-go .btn:disabled{opacity:.5}
 .hm-big{width:100%;padding:15px;margin-top:10px;font-size:15px}
-.hm-sel{display:flex;align-items:center;margin-top:10px;background:var(--bg2);border:1px solid var(--gold);border-radius:var(--rx)}
-.hm-sel>button:first-child{flex:1;min-width:0;text-align:left;background:none;border:none;color:var(--t1);font-size:14.5px;font-weight:600;padding:11px 0 11px 14px}
-.hm-sel small{display:block;font-size:12px;font-weight:400;color:var(--t2);margin-bottom:2px}
 .hm-chip{flex-shrink:0;background:var(--bg2);border:1px solid var(--bd);border-radius:20px;color:var(--t2);font-size:13.5px;font-weight:500;padding:9px 14px;white-space:nowrap}
 .hm-chip.on{background:var(--gold);border-color:var(--gold);color:#0d0d0f;font-weight:700}
 :root.light .hm-chip.on{color:#fff}
@@ -844,7 +860,12 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--gold);o
 /* ── KINDLE EN INICIO, TERMINADO, PLEGADOS ── */
 .hm-kd{margin-top:9px;background:var(--gbg);border:1px solid var(--gbd);border-radius:20px;color:var(--gold);font-size:13px;font-weight:700;padding:9px 14px}
 .hm-kd:disabled{opacity:.6}
-.rs-fin{flex-shrink:0;background:var(--bg2);border:1px solid var(--orbd);border-radius:20px;color:var(--orange);font-size:13px;font-weight:700;padding:10px 13px}
+.rs-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#page-home .rs-card{background:var(--bg2);border-color:var(--bd);border-radius:var(--rx);padding:12px;gap:14px}
+#page-home .rs-card .thumb{width:66px;height:97px}
+#page-home .rs-tit{font-size:17px;font-weight:700}#page-home .rs-aut{font-size:13px;color:var(--t2);max-width:none}
+.rs-fin{display:inline-flex;align-items:center;gap:6px}
+.rs-fin svg{width:15px;height:15px;flex-shrink:0}
 .more{margin:4px 0 6px}.more summary{font-size:13.5px;font-weight:600;color:var(--t2);padding:9px 0;cursor:pointer}
 .d-op{display:inline-block;color:var(--gold);font-size:13.5px;font-weight:600;padding:8px 0;margin-bottom:6px;text-decoration:none}
 .near{font-size:13.5px;color:var(--t2);line-height:1.5;padding:2px 20px 4px}.near .ad-man{text-align:left;padding:8px 0 10px}
@@ -1422,7 +1443,7 @@ onAuthStateChanged(_auth, async fbUser => {
 </div>
 
 <!-- Portadas, sinopsis, géneros y páginas ya guardados: no se buscan en internet -->
-<script src="datos.js?v=3"></script>
+<script src="datos.js?v=4"></script>
 
 <!-- MAIN SCRIPT — regular (not module) so onclick works -->
 <script>
@@ -3321,11 +3342,10 @@ function renderReadingStrip(){
   if(!rd.length&&!p){el.innerHTML='';return;}
   const cards=rd.map(b=>`<div class="rs-card" data-book-id="${b.id}" onclick="openDetail(${b.id})" role="button" tabindex="0">
       <div class="thumb"><div class="tbg" style="background:${bg(b)}"></div>${imgHtml(b)}<span class="tem" style="font-size:18px">${em(b)}</span></div>
-      <div style="min-width:0;flex:1"><div class="rs-tit">${esc(b.titulo)}</div><div class="rs-aut">${getStatus(b,other(user))==='reading'?'👫 Leyendo juntos':esc(b.autor||'—')}</div></div>
-      ${canEdit(user)?`<button class="rs-fin" onclick="event.stopPropagation();setStatus(${b.id},'${user}','read')" aria-label="He terminado ${esc(b.titulo)}">Terminado</button>`:''}
+      <div style="min-width:0;flex:1"><div class="rs-tit">${esc(b.titulo)}</div><div class="rs-aut">${getStatus(b,other(user))==='reading'?'👫 Leyendo juntos':esc(b.autor||'—')}</div>${canEdit(user)?`<button class="hm-kd rs-fin" onclick="event.stopPropagation();setStatus(${b.id},'${user}','read')" aria-label="Marcar como terminado: ${esc(b.titulo)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Marcar como terminado</button>`:''}</div>
     </div>`).join('');
   el.innerHTML=`<div class="reading-strip">
-    <div class="rs-lbl"><span>${rd.length?`📖 ${UNAME[user]} está leyendo`:`📚 ${UNAME[user]}`}</span>
+    <div class="rs-hd"><div class="hm-h">${!rd.length?canEdit(user)?'Tu reto':`Reto de ${UNAME[user]}`:canEdit(user)&&(!authEmail||user===myUser())?'Estás leyendo':`${UNAME[user]} está leyendo`}</div>
       <span class="rs-meta">${p?`<button class="rs-goal" onclick="setGoalPrompt()">🎯 ${p.done}/${p.g}</button>`:''}</span></div>
     <div class="rs-row">${cards}
     </div></div>`;
@@ -3345,7 +3365,7 @@ function drawFinish(id,done){
     _pickFmt='';const all=scoreBooks(user),saga=b.coleccion?all.find(r=>r.b.coleccion===b.coleccion&&!r.mid):null;
     const list=[saga,...hmPick(all).filter(r=>r!==saga)].filter(Boolean).slice(0,3);
     const el=ensureSheet('ov-fin','¿Y ahora qué leo?');
-    el.innerHTML=`<div style="padding:0 20px">${list.length?list.map(hmRow).join(''):'<div class="dr-n">No te queda nada sin leer.</div>'}<button class="btn btn-s hm-big" onclick="closeSheet('ov-fin')">Cerrar</button></div>`;
+    el.innerHTML=`<div style="padding:0 20px">${list.length?`<div class="hm-list">${list.map(hmRow).join('')}</div>`:'<div class="dr-n">No te queda nada sin leer.</div>'}<button class="btn btn-s hm-big" onclick="closeSheet('ov-fin')">Cerrar</button></div>`;
   }
   observeCovers(document.getElementById('ov-fin'));document.querySelector('#ov-fin .sheet').scrollTop=0;
 }
@@ -3677,18 +3697,51 @@ function stopScanner(){
 // ════════════════════════════════════════════════════
 //  INICIO: ¿QUÉ LEO?  Filtros sencillos + una sugerencia clara
 // ════════════════════════════════════════════════════
-const HM_LEN={corto:['Corto','menos de 250 págs.',p=>p>0&&p<250],medio:['Medio','250 a 450',p=>p>=250&&p<=450],largo:['Largo','más de 450',p=>p>450]};
-const hmNew=()=>({g:[],len:'',fmt:'',nota:false,otro:false});
-let hm=hmNew(),hmF=null,hmMem={},_hmAllNext=false;
-function hmOn(f=hm){return f.g.length+!!f.len+!!f.fmt+f.nota+f.otro;}
-function hmFits(r,f=hm){
-  const b=r.b,o=other(user);
-  if(f.g.length&&!getGenres(b).some(g=>f.g.includes(g)))return false;
-  if(f.len&&!HM_LEN[f.len][2](getPages(b)))return false;
-  if(f.fmt&&!(f.fmt==='fisico'?hasFisico(b):hasDigital(b)))return false;
-  if(f.nota&&getGbR(b)<8)return false;
-  if(f.otro&&!(isRead(b,o)&&getMyR(b,o)>=7||getNotifs(user).some(n=>n.bookId===b.id)))return false;
-  return true;
+const HM_LEN={corto:['− 250',p=>p>0&&p<250],medio:['250 – 450',p=>p>=250&&p<=450],largo:['+ 450',p=>p>450]};
+// «¿Qué te apetece?»: buscar entre lo no leído con datos ciertos. Va aparte de las propuestas del día.
+// Dentro de un grupo vale cualquiera de lo marcado; entre grupos se tiene que cumplir todo.
+const hmNew=()=>({fmt:[],len:[],g:[],saga:[],au:[],nota:[]});
+let hm=hmNew(),_hmShow=10,_hmAllNext=false;
+const hmOn=()=>Object.values(hm).some(v=>v.length);
+// Valores que cumple un libro en cada filtro
+function hmVals(k,r,ctx){
+  const b=r.b;
+  if(k==='fmt')return[hasFisico(b)&&'fisico',hasDigital(b)&&'digital'];
+  if(k==='g')return getGenres(b);
+  if(k==='len'){const p=getPages(b);return Object.keys(HM_LEN).filter(x=>HM_LEN[x][1](p));}
+  if(k==='au')return b.autor?[b.autor,ctx.au.has(norm(b.autor))?'_ya':'_nuevo']:[];
+  if(k==='saga')return!b.coleccion?['suelto']:r.mid?[]:[ctx.sg.has(b.coleccion)?'seguir':'empezar'];
+  if(k==='nota'){const o=other(user);return[(isRead(b,o)&&getMyR(b,o)>=7||ctx.rec.has(b.id))&&'otro',getGbR(b)>=8&&'lect'];}
+  return[];
+}
+function hmCtx(){const rd=books.filter(b=>isRead(b,user));return{au:new Set(rd.filter(b=>b.autor).map(b=>norm(b.autor))),sg:new Set(rd.map(b=>b.coleccion).filter(Boolean)),rec:new Set(getNotifs(user).map(n=>n.bookId))};}
+function hmFits(r,ctx,skip){return Object.keys(hm).every(k=>k===skip||!hm[k].length||hmVals(k,r,ctx).some(v=>v&&hm[k].includes(v)));}
+function hmSet(k,v){hm={...hm,[k]:v&&!hm[k].includes(v)?[v]:[]};_hmShow=10;renderFind();[...document.querySelectorAll('#hm-find [data-hv]')].find(e=>e.dataset.hv===k+v||e.dataset.hv===k)?.focus({preventScroll:true});}
+function hmClear(){hm=hmNew();_hmShow=10;renderFind();}
+function renderFind(){
+  const el=document.getElementById('hm-find');if(!el)return;
+  const all=scoreBooks(user),ctx=hmCtx();if(!all.length){el.innerHTML='';return;}
+  let h=`<div class="hm-h">¿Qué te apetece?</div><div class="hm-n">Elige lo que quieras y salen los que tenéis sin leer.</div>${hmFilters(all,ctx)}`;
+  if(hmOn()){
+    const fit=all.filter(r=>hmFits(r,ctx));
+    h+=`<div class="hm-res"><span role="status">${fit.length?`${fit.length} ${fit.length===1?'libro':'libros'}`:'Ningún libro cumple todo eso'}</span><button class="hm-clr" onclick="hmClear()">Quitar todo</button></div>`
+      +(fit.length?`<div class="hm-list">${fit.slice(0,_hmShow).map(hmRow).join('')}</div>`:'')
+      +(fit.length>_hmShow?`<button class="btn btn-s hm-big" onclick="_hmShow+=10;renderFind()">Ver más</button>`:'');
+  }
+  el.innerHTML=h;observeCovers(el);
+}
+function hmFilters(all,ctx){
+  const n={};for(const k in hm){const c=n[k]={};all.forEach(r=>{if(hmFits(r,ctx,k))hmVals(k,r,ctx).forEach(v=>{if(v)c[v]=(c[v]||0)+1;});});}
+  const row=(l,body)=>`<div class="hm-fr"><span class="hm-gl">${l}</span>${body}</div>`;
+  const seg=(k,l,os)=>row(l,`<div class="hm-seg" role="group" aria-label="${l}">${os.map(([v,t,a])=>{const on=hm[k].includes(v);return`<button class="${on?'on':''}" data-hv="${k+v}" aria-pressed="${on}" ${a?`aria-label="${a}"`:''} ${on||n[k][v]?'':'disabled'} onclick="hmSet('${k}','${v}')">${t}</button>`;}).join('')}</div>`);
+  const sel=(k,l,os)=>{const cur=hm[k][0]||'';return row(l,`<select class="hm-s ${cur?'on':''}" data-hv="${k}" aria-label="${l}" onchange="hmSet('${k}',this.value)"><option value="">Cualquiera</option>${os.filter(([v])=>n[k][v]||v===cur).map(([v,t])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(t)}${v===cur?'':` (${n[k][v]})`}</option>`).join('')}</select>`);};
+  const names=k=>[...new Set([...Object.keys(n[k]),...hm[k]])].filter(v=>v[0]!=='_');
+  return`<div class="hm-fs">${seg('fmt','Formato',[['fisico','Papel'],['digital','Digital']])}
+    ${seg('len','Páginas',[['corto','− 250','Hasta 250 páginas'],['medio','250 – 450','De 250 a 450 páginas'],['largo','+ 450','Más de 450 páginas']])}
+    ${sel('g','Tema',names('g').sort((a,b)=>a.localeCompare(b,'es')).map(g=>[g,g]))}
+    ${sel('au','Autor',[['_ya','Alguno que ya he leído'],['_nuevo','Alguno nuevo para mí'],...names('au').sort((a,b)=>a.localeCompare(b,'es')).map(a=>[a,a])])}
+    ${sel('saga','Saga',[['suelto','Libro suelto'],['empezar','Empezar una saga'],['seguir','Seguir una saga']])}
+    ${sel('nota','Notas',[['otro',`Le gustó a ${UNAME[other(user)]}`],['lect','8 o más de los lectores']])}</div>`;
 }
 const HM_N=5;
 // Las propuestas se mantienen todo el día; al día siguiente, o al pedir otras, cambian.
@@ -3702,10 +3755,10 @@ function hmDraw(pool){ // al azar, con más papeletas para lo que mejor encaja
   return best;
 }
 function hmPick(fit,renew){
-  const on=hmOn(),key=user+JSON.stringify(hm),today=hmDay(),st=hmStore();
+  const today=hmDay(),st=hmStore();
   const me=isObj(st[user])?st[user]:{},seen=isObj(me.seen)?me.seen:{};
   for(const id in seen)if(today-seen[id]>30)delete seen[id];
-  const mem=on?(hmMem[key]||(hmMem[key]={ids:[],seen:{}})):{ids:me.d===today&&Array.isArray(me.ids)?me.ids:[],seen};
+  const mem={ids:me.d===today&&Array.isArray(me.ids)?me.ids:[],seen};
   const by=new Map(fit.map(r=>[r.b.id,r]));
   const out=renew?[]:mem.ids.map(id=>by.get(id)).filter(Boolean).slice(0,HM_N);
   const last=new Set(mem.ids);
@@ -3717,74 +3770,50 @@ function hmPick(fit,renew){
       let pool=free.filter(r=>!mem.seen[r.b.id]);
       if(!pool.length){const cur=new Set([...used,...last]);mem.seen={};pool=free.filter(r=>!cur.has(r.b.id));if(!pool.length)pool=free;}
       const whole=pool.filter(r=>!r.mid);if(whole.length)pool=whole; // no proponer una saga por la mitad
-      if(!on){
-        const k=kinds.find(k=>!out.some(r=>hmKind(r)===k)),same=pool.filter(r=>hmKind(r)===k);if(same.length)pool=same;
-      }
+      const k=kinds.find(k=>!out.some(r=>hmKind(r)===k)),same=pool.filter(r=>hmKind(r)===k);if(same.length)pool=same;
       const gs=new Set(out.flatMap(r=>getGenres(r.b).slice(0,1))),au=new Set(out.map(r=>r.b.autor));
-      const mix=pool.filter(r=>!au.has(r.b.autor)&&(on||!gs.has(getGenres(r.b)[0])));if(mix.length)pool=mix;
+      const mix=pool.filter(r=>!au.has(r.b.autor)&&(!gs.has(getGenres(r.b)[0])));if(mix.length)pool=mix;
       const r=hmDraw(pool);out.push(r);mem.seen[r.b.id]=today;
     }
     mem.ids=out.map(r=>r.b.id);
-    if(!on){st[user]={d:today,ids:mem.ids,seen:mem.seen};lsSet('cx-pick',JSON.stringify(st));}
+    st[user]={d:today,ids:mem.ids,seen:mem.seen};lsSet('cx-pick',JSON.stringify(st));
   }
   return out;
 }
 function hmMore(){renderHomePick(true);document.getElementById('home-pick').scrollIntoView({block:'start',behavior:'smooth'});}
-function hmClear(){hm=hmNew();renderHomePick();}
-function hmSummary(){return [...hm.g,hm.len&&HM_LEN[hm.len][0],hm.fmt==='fisico'?'En papel':hm.fmt==='digital'?'Digital':'',hm.nota&&'Buena nota',hm.otro&&`Le gustó a ${UNAME[other(user)]}`].filter(Boolean).join(' · ');}
-// Ventana para elegir: todas las opciones a la vista, sin deslizar
-function hmOpen(){hmF={...hm,g:[...hm.g]};hmSheet();openSheet('ov-hm');}
-function hmTog(k,v){if(k==='g')hmF.g=hmF.g.includes(v)?hmF.g.filter(x=>x!==v):[...hmF.g,v];else if(typeof hmF[k]==='boolean')hmF[k]=!hmF[k];else hmF[k]=hmF[k]===v?'':v;hmSheet();}
-function hmApply(){hm=hmF;closeSheet('ov-hm');renderHomePick();}
-function hmSheet(){
-  const body=ensureSheet('ov-hm','¿Qué te apetece?'),all=scoreBooks(user),cnt={};
-  all.forEach(r=>getGenres(r.b).forEach(g=>cnt[g]=(cnt[g]||0)+1));
-  const gs=Object.keys(cnt).filter(g=>cnt[g]>=3||hmF.g.includes(g)).sort((a,b)=>cnt[b]-cnt[a]);
-  const n=all.filter(r=>hmFits(r,hmF)).length,good=hmF.nota||all.filter(r=>getGbR(r.b)>=8).length>=5;
-  const c=(on,l,fn,sub)=>`<button class="hm-chip ${on?'on':''}" aria-pressed="${!!on}" onclick="${fn}">${l}${sub?`<small>${sub}</small>`:''}</button>`;
-  body.innerHTML=`<div class="hm-f">
-    <div class="hm-q">Tema</div><div class="hm-wrap">${gs.map(g=>c(hmF.g.includes(g),esc(g),`hmTog('g',${jsq(g)})`)).join('')}</div>
-    <div class="hm-q">Largo</div><div class="hm-3">${Object.entries(HM_LEN).map(([k,v])=>c(hmF.len===k,v[0],`hmTog('len','${k}')`,v[1])).join('')}</div>
-    <div class="hm-q">Formato</div><div class="hm-3">${c(hmF.fmt==='fisico','En papel',"hmTog('fmt','fisico')")}${c(hmF.fmt==='digital','Digital',"hmTog('fmt','digital')")}</div>
-    <div class="hm-q">Además</div><div class="hm-wrap">${c(hmF.otro,`Le gustó a ${UNAME[other(user)]}`,"hmTog('otro')")}${good?c(hmF.nota,'Buena nota de lectores',"hmTog('nota')"):''}</div>
-  </div><div class="hm-go"><button class="btn btn-p" ${n?'':'disabled'} onclick="hmApply()">${!n?'Ningún libro cumple todo eso':hmOn(hmF)?`Ver propuestas (${n} ${n===1?'libro':'libros'})`:'Me da igual, sorpréndeme'}</button></div>`;
-}
 function homeHdr(p){ // la cabecera con el cambio de usuario acompaña a Inicio y a Biblioteca
   const h=document.querySelector('.hdr');if(h&&(p==='home'||p==='lib'))document.getElementById('page-'+p).prepend(h);
 }
 function renderHome(){renderReadingStrip();renderRecBanner();renderHomePick();}
 function renderHomePick(renew){
   const el=document.getElementById('home-pick');if(!el)return;
-  _pickFmt='';const fit=scoreBooks(user).filter(r=>hmFits(r)),on=hmOn(),list=hmPick(fit,renew===true);
-  let h=`<div class="hm"><div class="hm-h">${on?'Para lo que te apetece':'Hoy te propongo'}</div>
-    <div class="hm-n">${list.length?'Toca un libro para ver de qué va.':''}</div>`;
-  if(!list.length)h+=`<div class="hm-card" style="text-align:center;padding:20px 16px;color:var(--t2)">${on?'Ningún libro sin leer cumple todo eso.':'No te queda nada sin leer. ¡Toca añadir libros!'}</div>`;
-  else h+=list.map(hmRow).join('');
-  if(fit.length>HM_N)h+=`<button class="btn btn-p hm-big" onclick="hmMore()">Enséñame otros cinco</button>`;
-  h+=on?`<div class="hm-sel"><button onclick="hmOpen()"><small>Has elegido (${fit.length} ${fit.length===1?'libro':'libros'})</small>${esc(hmSummary())}</button><button class="hm-clr" onclick="hmClear()">Quitar</button></div>`
-    :`<button class="btn btn-s hm-big" onclick="hmOpen()">Elegir por tema, largo…</button>`;
+  _pickFmt='';const fit=scoreBooks(user),list=hmPick(fit,renew===true);
+  let h=`<div class="hm"><div class="hm-top"><div class="hm-h">Hoy te propongo</div>${fit.length>HM_N?`<button class="hm-clr" onclick="hmMore()">Otros cinco</button>`:''}</div>`;
+  if(!list.length)h+=`<div class="hm-card" style="text-align:center;padding:20px 16px;color:var(--t2)">No te queda nada sin leer. ¡Toca añadir libros!</div>`;
+  else h+=`<div class="hm-list">${list.map(hmRow).join('')}</div>`;
+  h+='<div id="hm-find"></div>';
   const nexts=books.filter(b=>getStatus(b)==='next');
   if(nexts.length){const sh=_hmAllNext?nexts:nexts.slice(0,6);
     h+=`<div class="hm-sec">Próximas lecturas</div><div class="hm-grid">${sh.map(hmMini).join('')}</div>${nexts.length>6?`<button class="ad-man" onclick="_hmAllNext=!_hmAllNext;renderHomePick()">${_hmAllNext?'Ver menos':`Ver los ${nexts.length}`}</button>`:''}`;}
   if(getGeminiKey())h+=`<button class="ad-man" onclick="openReco()">Pedirlo con mis palabras</button>`;
   el.innerHTML=h+'</div>';
-  observeCovers(el);
+  observeCovers(el);renderFind();
 }
 // El botón del Kindle solo sale si el libro tiene su archivo en Drive. Enviar no cambia el estado de lectura.
 const EPUB_URL='https://script.google.com/macros/s/AKfycbwMVqLjKpM53R1ASWCSb8PtPIEu-c4wdQjGUlr9_ywOW3ESCESJDwh7XrSGzUF4p6WDbA/exec';
 const getEpub=id=>ov.__epub?.[id]||'';
 const kindleAddr=()=>String(ov.__kindle?.[myUser()]||'');
 const _kdSent=new Set();
+const kdSm=t=>t==='Enviar al Kindle'?'Al Kindle':t;
 const kdTxt=id=>_kdSent.has(id)?'Enviado ✓':'Enviar al Kindle';
-function kdBtn(b,cls){return getEpub(b.id)&&EPUB_URL&&canEdit(user)?`<button class="${cls}" data-kd="${b.id}" onclick="event.stopPropagation();sendKindle(${b.id})">${kdTxt(b.id)}</button>`:'';}
+function kdBtn(b,cls,sm){return getEpub(b.id)&&EPUB_URL&&canEdit(user)?`<button class="${cls}" data-kd="${b.id}" ${sm?'data-sm="1" aria-label="Enviar al Kindle: '+esc(b.titulo)+'"':''} onclick="event.stopPropagation();sendKindle(${b.id})">${sm?kdSm(kdTxt(b.id)):kdTxt(b.id)}</button>`:'';}
 function hmRow(r){
-  const b=r.b,pg=getPages(b),syn=synCache[b.id]||'',g=getGenres(b)[0];
-  const why=(r.why.find(w=>!/^(★|🎲)/u.test(w))||(hmOn()?'':'Para descubrir algo distinto')).replace(/^(?:\p{Extended_Pictographic}\uFE0F?)\s*/u,'');
-  return`<div class="hm-card" data-book-id="${b.id}" onclick="openDetail(${b.id})" role="button" tabindex="0">
+  const b=r.b,pg=getPages(b),g=getGenres(b)[0];
+  const why=(r.why.find(w=>!/^(★|🎲|🎭)/u.test(w))||'').replace(/^(?:\p{Extended_Pictographic}\uFE0F?)\s*/u,'');
+  return`<div class="hm-row" data-book-id="${b.id}" onclick="openDetail(${b.id})" role="button" tabindex="0">
     <div class="hm-cov"><div class="tbg" style="background:${bg(b)}"></div>${imgHtml(b)}<span class="tem">${em(b)}</span></div>
-    <div class="hm-txt">${why?`<div class="hm-why">${esc(why)}</div>`:''}<div class="hm-tit">${esc(b.titulo)}</div>
-      <div class="hm-meta">${[esc(b.autor||''),g?esc(g):'',pg?`${pg}&nbsp;págs.`:''].filter(Boolean).join(' · ')}</div>
-      ${syn?`<div class="hm-syn">${esc(syn)}</div>`:''}${kdBtn(b,'hm-kd')}</div></div>`;
+    <div class="hm-txt"><div class="hm-tit">${esc(b.titulo)}</div><div class="hm-au">${[esc(b.autor||''),g?esc(g):''].filter(Boolean).join(' · ')}</div>${why?`<div class="hm-why">${esc(why)}</div>`:''}
+      <div class="hm-bot"><span>${[b.formato==='ambos'?'Papel y digital':hasFisico(b)?'Papel':'Digital',pg?`${pg} págs.`:''].filter(Boolean).join(' · ')}</span>${kdBtn(b,'hm-kd',true)}</div></div></div>`;
 }
 function hmMini(b){const n=getGbR(b);return`<div class="hm-mini" data-book-id="${b.id}" onclick="openDetail(${b.id})" role="button" tabindex="0"><div class="hm-cov"><div class="tbg" style="background:${bg(b)}"></div>${imgHtml(b)}<span class="tem">${em(b)}</span></div><div class="hm-mini-t">${esc(b.titulo)}</div>${n?`<div class="hm-mini-n">★ ${n}</div>`:''}</div>`;}
 
@@ -3871,7 +3900,7 @@ function adAdd(i){
 function celebrate(){
   if(reduceMotion())return;
   const c=document.createElement('canvas');c.className='confetti';c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);
-  const x=c.getContext('2d'),cols=['#5b9bd5','#e8654e','#3dd68c','#4d9eff','#ff9f40'];
+  const x=c.getContext('2d'),cols=['#5b9bd5','#e8654e','#3dd68c','#4d9eff','#5cc9c0'];
   const ps=Array.from({length:90},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*12,vy:Math.random()*-12-4,r:Math.random()*5+3,c:cols[Math.random()*cols.length|0],a:Math.random()*6}));
   let f=0;(function step(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore();});
     if(++f<90)requestAnimationFrame(step);else c.remove();})();
@@ -4037,7 +4066,7 @@ let _kdBusy=false;
 async function sendKindle(id){
   const b=bookById(id),f=getEpub(id);if(!b||!f||_kdBusy)return;
   if(!kindleAddr()){openKindle(id);return;}
-  const bt=(t,off)=>document.querySelectorAll(`[data-kd="${id}"]`).forEach(e=>{e.disabled=off;e.textContent=t;});_kdBusy=true;bt('Enviando…',true);
+  const bt=(t,off)=>document.querySelectorAll(`[data-kd="${id}"]`).forEach(e=>{e.disabled=off;e.textContent=e.dataset.sm?kdSm(t):t;});_kdBusy=true;bt('Enviando…',true);
   const open={label:'Abrir en Drive',fn:()=>window.open(`https://drive.google.com/file/d/${encodeURIComponent(f)}/view`,'_blank','noopener')};
   try{await drive('enviar',{libro:f,a:kindleAddr(),titulo:b.titulo});_kdSent.add(id);showToast('📨 Enviado. Llegará a tu Kindle en unos minutos, si tiene wifi');}
   catch(e){showToast(e.message==='GRANDE'?'Pesa demasiado para el correo. Compártelo desde Drive':'⚠️ '+e.message,open);}
