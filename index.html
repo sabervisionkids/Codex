@@ -139,8 +139,9 @@ body.searching #page-lib .hdr,body.searching #page-lib .pills-wrap{display:none}
 
 /* PILLS */
 .pills-wrap{padding:8px 16px 6px}
-.pills-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.pills-row::-webkit-scrollbar{display:none}
+.pills-row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.pills-row .pill{padding:7px 0;border-radius:14px;font-size:12px;text-align:center;min-width:0}
+.pills-row .pcnt{display:block;margin:1px 0 0;font-size:11px}
 .pill{
   background:var(--bg2);border:1px solid var(--bd);border-radius:20px;font-size:13px;
   font-weight:500;color:var(--t2);padding:6px 14px;white-space:nowrap;flex-shrink:0;box-shadow:var(--s0);
@@ -417,8 +418,8 @@ body.searching #page-lib .hdr,body.searching #page-lib .pills-wrap{display:none}
 /* TIMELINE */
 .tl-year{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--t1);padding:20px 16px 10px;border-bottom:1px solid var(--bd);margin-bottom:4px}
 .tl-year-count{font-size:13px;font-weight:400;color:var(--t3);margin-left:8px}
-.tl-tabs{display:flex;gap:6px;padding:6px 16px 4px;overflow-x:auto;scrollbar-width:none}
-.tl-tab{flex-shrink:0;padding:7px 13px;border-radius:20px;border:1px solid var(--bd);background:var(--bg2);color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.tl-tabs{display:flex;gap:6px;padding:6px 16px 4px}
+.tl-tab{flex:1 1 auto;padding:9px 6px;border-radius:20px;border:1px solid var(--bd);background:var(--bg2);color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
 .tl-tab.on.m{background:var(--gbg);color:var(--gold);border-color:var(--gbd)}
 .tl-tab.on.j{background:var(--mjbg);color:var(--mj);border-color:var(--mjbd)}
 .tl-tab.on.both{background:var(--bg3);color:var(--t1);border-color:var(--t3)}
@@ -529,8 +530,7 @@ body.searching #page-lib .hdr,body.searching #page-lib .pills-wrap{display:none}
 .toast{position:fixed;top:calc(var(--sat)+16px);left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:12px 18px;font-size:13px;font-weight:500;color:var(--t1);box-shadow:var(--s1);z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 /* GENRE FILTER PILLS */
-.genre-filter-wrap{padding:0 16px 8px;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
-.genre-filter-wrap::-webkit-scrollbar{display:none}
+.genre-filter-wrap{padding:0 16px 8px;display:flex;gap:5px;flex-wrap:wrap}
 .genre-fpill{background:var(--sf);border:1px solid var(--bd);border-radius:20px;font-size:12px;font-weight:500;color:var(--t2);padding:5px 12px;white-space:nowrap;flex-shrink:0}
 .genre-fpill.on{background:var(--blbg);border-color:var(--blbd);color:var(--blue);font-weight:700}
 /* ADAPTIVE GRID */
@@ -817,6 +817,30 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--gold);o
 :root.light .add-top{color:#fff}
 #page-home .add-top{display:flex}
 @media(max-width:420px){.brand-sub{display:none}}
+/* ── FICHA, PUNTUAR, COPIAS ── */
+.dh{height:206px}.dcw{width:118px;height:165px}
+.dbody>.daut{margin-bottom:12px}
+.d-main{width:100%;padding:13px;margin-bottom:12px}
+.dbody .stseg{width:100%;flex-wrap:nowrap;border-radius:14px}
+.dbody .stopt{flex:1;min-width:0;font-size:12.5px;padding:10px 0;border-radius:11px}
+.dbody .stopt[aria-pressed=false]{color:var(--t2)}
+.dbody .usec-top{margin-bottom:0}.dbody .usec-top~*{margin-top:12px}
+.dsyn{margin-bottom:6px;font-size:14px;line-height:1.6;white-space:pre-line}
+.dsyn.cut{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.d-more{background:none;border:none;color:var(--gold);font-size:13.5px;font-weight:600;padding:8px 0 12px}
+.dchips{margin:8px 0 16px}
+.rating-stars{justify-content:space-between;gap:0}.rating-stars .rstar{padding-left:0;padding-right:0;margin:0;flex:1;text-align:center}
+.sa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rt{padding:0 20px;text-align:center}
+.rt-cov{width:120px;height:172px;border-radius:9px;overflow:hidden;position:relative;margin:8px auto 14px;display:flex;align-items:center;justify-content:center;box-shadow:var(--s1)}
+.rt-cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:1}.rt-cov img.ok{opacity:1}
+.rt-n{font-size:13px;color:var(--t2)}
+.rt-g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0 10px}
+.rt-g button{background:var(--sf2);border:1px solid var(--bd);border-radius:12px;color:var(--t1);font-size:18px;font-weight:700;padding:13px 0}
+.rt-g button:active{background:var(--gold);color:#0d0d0f}
+.wish-top{display:flex;align-items:center;gap:10px;padding:0 16px 10px}.wish-top .lt-sub{flex:1;padding:0}
+.cp{padding:0 20px}.cp p{font-size:14px;line-height:1.55;color:var(--t2);margin:0 0 14px}
+.cp-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:14.5px;color:var(--t1)}
 </style>
 </head>
 <body>
@@ -1085,13 +1109,13 @@ onAuthStateChanged(_auth, async fbUser => {
   <div class="sheet" onclick="event.stopPropagation()">
     <div class="sheet-handle"></div>
     <button class="sheet-close" aria-label="Cerrar" onclick="closeSheet('ov-backup')">✕</button>
-    <div class="shtit">Backup / Restaurar</div>
+    <div class="shtit">Copia en un archivo</div>
     <div style="padding:12px 20px 0">
       <div style="font-size:13px;color:var(--t3);line-height:1.6;margin-bottom:16px">
-        El backup incluye todas las valoraciones, notas, fechas y estados de lectura de Manuel y Mª Jesús.
+        Lleva las valoraciones, notas, fechas y lecturas de los dos. Al abrir un archivo solo se añade lo que falte.
       </div>
-      <button class="btn btn-p" style="width:100%;margin-bottom:10px" onclick="exportBackup()">📤 Exportar backup JSON</button>
-      <button class="btn btn-s" style="width:100%;margin-bottom:10px" onclick="document.getElementById('backup-file').click()">📥 Importar backup JSON</button>
+      <button class="btn btn-p" style="width:100%;margin-bottom:10px" onclick="exportBackup()">Guardar un archivo</button>
+      <button class="btn btn-s" style="width:100%;margin-bottom:10px" onclick="document.getElementById('backup-file').click()">Abrir un archivo</button>
       <input type="file" id="backup-file" accept=".json" style="display:none" onchange="importBackup(this)">
       <div style="font-size:11px;color:var(--red);margin-top:8px;text-align:center" id="backup-warning"></div>
     </div>
@@ -1129,12 +1153,48 @@ onAuthStateChanged(_auth, async fbUser => {
   <div style="padding-top:16px">
     <div id="perfil-hero-wrap"></div>
     <div class="perfil-section">
+      <div class="admin-hd">Libros</div>
       <div class="perfil-card">
         <div class="perfil-row" data-epub onclick="bringBooks()" role="button" tabindex="0">
           <span class="perfil-row-ico">📥</span>
           <div class="perfil-row-inf"><div class="perfil-row-tit">Traer libros nuevos</div><div class="perfil-row-sub">De la carpeta «Nuevos» de Drive</div></div>
           <span class="perfil-row-arr">›</span>
         </div>
+        <div class="perfil-row" id="perfil-rate" onclick="openRate()" role="button" tabindex="0">
+          <span class="perfil-row-ico">⭐</span>
+          <div class="perfil-row-inf"><div class="perfil-row-tit">Puntuar lo leído</div><div class="perfil-row-sub" id="perfil-rate-sub"></div></div>
+          <span class="perfil-row-arr">›</span>
+        </div>
+        <div class="perfil-row" onclick="openLoans()" role="button" tabindex="0">
+          <span class="perfil-row-ico">🤝</span>
+          <div class="perfil-row-inf"><div class="perfil-row-tit">Libros prestados</div><div class="perfil-row-sub" id="perfil-loan-sub"></div></div>
+          <span class="perfil-row-arr">›</span>
+        </div>
+      </div>
+    </div>
+    <div class="perfil-section">
+      <div class="admin-hd">Vuestras lecturas</div>
+      <div class="perfil-card">
+        <div class="perfil-row" onclick="openWrapped()" role="button" tabindex="0">
+          <span class="perfil-row-ico">🎁</span>
+          <div class="perfil-row-inf"><div class="perfil-row-tit" id="perfil-year-tit">Vuestro año en libros</div><div class="perfil-row-sub">Resumen para ver y compartir</div></div>
+          <span class="perfil-row-arr">›</span>
+        </div>
+        <div class="perfil-row" onclick="goTo('stats')" role="button" tabindex="0">
+          <span class="perfil-row-ico">📊</span>
+          <div class="perfil-row-inf"><div class="perfil-row-tit">Estadísticas</div><div class="perfil-row-sub">Favoritos, notas y lecturas por año</div></div>
+          <span class="perfil-row-arr">›</span>
+        </div>
+        <div class="perfil-row" onclick="openCitas()" role="button" tabindex="0">
+          <span class="perfil-row-ico">💬</span>
+          <div class="perfil-row-inf"><div class="perfil-row-tit">Citas</div><div class="perfil-row-sub" id="perfil-cita-sub"></div></div>
+          <span class="perfil-row-arr">›</span>
+        </div>
+      </div>
+    </div>
+    <div class="perfil-section">
+      <div class="admin-hd">Ajustes</div>
+      <div class="perfil-card">
         <div class="perfil-row" data-epub onclick="openKindle()" role="button" tabindex="0">
           <span class="perfil-row-ico">📖</span>
           <div class="perfil-row-inf"><div class="perfil-row-tit">Mi Kindle</div><div class="perfil-row-sub" id="perfil-kd-sub"></div></div>
@@ -1145,29 +1205,9 @@ onAuthStateChanged(_auth, async fbUser => {
           <div class="perfil-row-inf"><div class="perfil-row-tit">Poner Codex en el móvil</div><div class="perfil-row-sub">Con su icono, como una app más</div></div>
           <span class="perfil-row-arr">›</span>
         </div>
-        <div class="perfil-row" onclick="openWrapped()" role="button" tabindex="0">
-          <span class="perfil-row-ico">🎁</span>
-          <div class="perfil-row-inf"><div class="perfil-row-tit" id="perfil-year-tit">Vuestro año en libros</div><div class="perfil-row-sub">Resumen para ver y compartir</div></div>
-          <span class="perfil-row-arr">›</span>
-        </div>
-        <div class="perfil-row" onclick="openCitas()" role="button" tabindex="0">
-          <span class="perfil-row-ico">💬</span>
-          <div class="perfil-row-inf"><div class="perfil-row-tit">Citas</div><div class="perfil-row-sub" id="perfil-cita-sub"></div></div>
-          <span class="perfil-row-arr">›</span>
-        </div>
-        <div class="perfil-row" onclick="openLoans()" role="button" tabindex="0">
-          <span class="perfil-row-ico">🤝</span>
-          <div class="perfil-row-inf"><div class="perfil-row-tit">Libros prestados</div><div class="perfil-row-sub" id="perfil-loan-sub"></div></div>
-          <span class="perfil-row-arr">›</span>
-        </div>
-        <div class="perfil-row" onclick="goTo('stats')" role="button" tabindex="0">
-          <span class="perfil-row-ico">📊</span>
-          <div class="perfil-row-inf"><div class="perfil-row-tit">Estadísticas</div><div class="perfil-row-sub">Tops, géneros, autores, lecturas por año</div></div>
-          <span class="perfil-row-arr">›</span>
-        </div>
         <div class="perfil-row" onclick="exportCsv()" role="button" tabindex="0">
           <span class="perfil-row-ico">📋</span>
-          <div class="perfil-row-inf"><div class="perfil-row-tit">Exportar CSV</div><div class="perfil-row-sub">Para Excel o Google Sheets</div></div>
+          <div class="perfil-row-inf"><div class="perfil-row-tit">Lista para Excel</div><div class="perfil-row-sub">Todos los libros con vuestras notas</div></div>
           <span class="perfil-row-arr">›</span>
         </div>
         <div class="perfil-row" style="cursor:default">
@@ -1183,11 +1223,11 @@ onAuthStateChanged(_auth, async fbUser => {
     </div>
     <!-- ADMINISTRACIÓN — solo visible para la cuenta de Manuel -->
     <div class="perfil-section" id="admin-section" style="display:none">
-      <div class="admin-hd">⚙️ Administración</div>
+      <div class="admin-hd">Administración</div>
       <div class="perfil-card">
-        <div class="perfil-row" role="button" tabindex="0" onclick="openSheet('ov-backup')">
+        <div class="perfil-row" role="button" tabindex="0" onclick="openCopies()">
           <span class="perfil-row-ico">💾</span>
-          <div class="perfil-row-inf"><div class="perfil-row-tit">Backup / Restaurar</div><div class="perfil-row-sub">Exportar e importar datos (los dos)</div></div>
+          <div class="perfil-row-inf"><div class="perfil-row-tit">Copias de seguridad</div><div class="perfil-row-sub" id="perfil-cp-sub"></div></div>
           <span class="perfil-row-arr">›</span>
         </div>
         <div class="perfil-row" role="button" tabindex="0" onclick="manageGbKey()">
@@ -1207,7 +1247,7 @@ onAuthStateChanged(_auth, async fbUser => {
           <div class="perfil-row-inf"><div class="perfil-row-tit">Datos de los libros</div><div class="perfil-row-sub" id="perfil-meta-sub">—</div></div>
           <span class="perfil-row-arr">›</span>
         </div>
-      </div>      <div class="admin-note">Estas claves y el backup los gestiona Manuel para los dos. Se comparten por Firebase.</div>
+      </div>      <div class="admin-note">Esto solo lo ves tú y vale para los dos.</div>
     </div>
   </div>
 </div>
@@ -1366,7 +1406,7 @@ onAuthStateChanged(_auth, async fbUser => {
 </div>
 
 <!-- Portadas, sinopsis, géneros y páginas ya guardados: no se buscan en internet -->
-<script src="datos.js?v=1"></script>
+<script src="datos.js?v=2"></script>
 
 <!-- MAIN SCRIPT — regular (not module) so onclick works -->
 <script>
@@ -1609,7 +1649,7 @@ window._mergeOv=remote=>{
   rerenderCurrent();
 };
 const SYNC_T={ok:'Sincronizado',saving:'Guardando…',error:'Error al sincronizar · se reintentará',offline:'Sin conexión · se guardará al volver','':'Sin sincronizar'};
-window._syncState=st=>{const d=document.getElementById('sync-dot');if(!d)return;d.className='sync-dot '+(st||'');d.title=SYNC_T[st]||'';d.setAttribute('aria-label',d.title);};
+window._syncState=st=>{const d=document.getElementById('sync-dot');if(!d)return;d.className='sync-dot '+(st||'');d.title=SYNC_T[st]||'';d.setAttribute('aria-label',d.title);if(st==='ok'&&!window._cpT)window._cpT=setTimeout(autoCopy,20000);};
 
 // Caché de Google Books (géneros, sinopsis, nota, ISBN, año, portada)
 let _gbCachePersisted={};
@@ -1660,6 +1700,8 @@ function renderPerfil(){
   const lo=document.getElementById('perfil-loan-sub');if(lo){const n=books.filter(getLoan).length;lo.textContent=n?`${n} ${n===1?'libro':'libros'} fuera de casa`:'Ninguno prestado ahora mismo';}
   const ci=document.getElementById('perfil-cita-sub');if(ci){const n=allCitas().length;ci.textContent=n?`${n} ${n===1?'cita guardada':'citas guardadas'}`:'Guarda frases desde la ficha del libro';}
   document.querySelectorAll('[data-epub]').forEach(e=>e.style.display=EPUB_URL?'':'none');const kd=document.getElementById('perfil-kd-sub');if(kd)kd.textContent=kindleAddr()||'Sin configurar · toca para ponerlo';
+  {const n=toRate(authEmail?myUser():user).length,e=document.getElementById('perfil-rate');if(e){e.style.display=n?'':'none';document.getElementById('perfil-rate-sub').textContent=`${n} ${n===1?'libro leído':'libros leídos'} sin nota · mejora las propuestas`;}}
+  {const t=+lsGet('cx-copia','0'),e=document.getElementById('perfil-cp-sub');if(e)e.textContent=t?`Automáticas · la última, ${new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long'})}`:'Automáticas, cada semana en Drive';}
   const adm=document.getElementById('admin-section');if(adm)adm.style.display=isAdmin()?'block':'none';
   const sub=(id,ok,n)=>{const e=document.getElementById(id);if(e)e.textContent=ok?'Clave configurada ✓ · toca para cambiarla':'Configurar clave de '+n;};
   {const m=metaStats(),e=document.getElementById('perfil-meta-sub');if(e)e.textContent=`${m.cov} de ${m.total} con portada · ${m.syn} con sinopsis${m.pend?` · faltan ${m.pend} por buscar (toca)`:''}`;}
@@ -2174,7 +2216,7 @@ function sagaHtml(list){
 function renderWish(){ // solo lo que aún no tenéis; las próximas lecturas están en Inicio
   const wish=books.filter(b=>getStatus(b,user)==='wish'),el=document.getElementById('wish-content');
   if(!wish.length){el.innerHTML='<div class="empty" style="padding:34px 24px"><div class="etit">No hay deseos</div><div class="esub">Pulsa + y elige «Lo quiero» para apuntar un libro que te gustaría tener.</div></div>';return;}
-  el.innerHTML=`<div class="lt-sub">${wish.length} ${wish.length===1?'libro que aún no tienes y te gustaría tener.':'libros que aún no tienes y te gustaría tener.'}</div><div class="wish-list">`+wish.map(b=>{
+  el.innerHTML=`<div class="wish-top"><div class="lt-sub">${wish.length} ${wish.length===1?'libro':'libros'} que aún no tienes y te gustaría tener.</div><button class="lt-go" onclick="shareWish()">Compartir</button></div><div class="wish-list">`+wish.map(b=>{
     const wf=getWishFmt(b,user),rec=getNotifs(user).some(n=>n.bookId===b.id),pg=getPages(b);
     const meta=[wf==='fisico'?'En papel':wf==='digital'?'Digital':'',pg?`${pg}&nbsp;págs.`:'',rec?'Recomendado':''].filter(Boolean).join(' · ');
     return`<div class="wish-item" data-book-id="${b.id}" onclick="openDetail(${b.id})" role="button" tabindex="0">
@@ -2430,8 +2472,8 @@ let _detailId=null;
 async function openDetail(id){
   const b=bookById(id);if(!b)return;
   _detailId=id;
-  renderDetailShell(b);
-  openSheet('ov-detail');
+  _synOpen=0;renderDetailShell(b);
+  openSheet('ov-detail');synFit(id);
   if(covCache[b.id]===undefined||!synCache[b.id]){
     if(covCache[b.id]!==undefined&&!synCache[b.id]&&!gbCache[b.id]?.synTried&&!(FIX[b.id]&&gbCache[b.id]?.t)){if(!gbCache[b.id])gbCache[b.id]={};gbCache[b.id].synTried=1;delete covCache[b.id];}
     if(covCache[b.id]===undefined)await fetchData(b);
@@ -2484,7 +2526,8 @@ function renderDetailShell(b){
       </div>`:''}
     </div>`;
   }
-  const series=getSeriesFromGb(b);
+  const series=getSeriesFromGb(b),me=canEdit(user)?user:myUser(),kd=getEpub(b.id)&&EPUB_URL;
+  // Arriba lo de cada día (tu lectura, Kindle); después de qué va; al final, lo que casi nunca se toca
   document.getElementById('det-body').innerHTML=`
     <div class="dh">
       <div class="dblur"><div class="dblur-bg" style="background:${bg(b)}"></div>${imgHtml(b)}</div>
@@ -2494,6 +2537,15 @@ function renderDetailShell(b){
     <div class="dbody">
       <div class="dtit">${esc(b.titulo)}</div>
       <div class="daut" role="button" tabindex="0" onclick="closeSheet('ov-detail');goTo('lib');filterByAuthor(${jsq(b.autor)})">${esc(b.autor||'—')}</div>
+      ${getLoan(b)?loanHtml(b):''}
+      ${isWish?`<button class="btn btn-p d-main" onclick="markOwned(${b.id})">Ya lo tengo</button>`:''}
+      ${usec(me)}
+      ${kd?`<button class="btn btn-s d-main" id="kd-btn" onclick="sendKindle(${b.id})">Enviar al Kindle</button>`:''}
+      <div id="d-gbr" class="dgbr" style="${gbR>0?'':'display:none'}">
+        <div class="dgbr-st">${starsHtml(gbR,'m','15px')}</div><span class="dgbr-n">${gbR}/10</span><span class="dgbr-s">${gbSrc(b)}</span>
+      </div>
+      <div class="dsyn${_synOpen===b.id?'':' cut'}${synCache[b.id]?'':' loading'}" id="d-syn">${esc(synCache[b.id]||'Buscando sinopsis…')}</div>
+      <button class="d-more" id="d-more" style="display:none" onclick="synToggle(${b.id})"></button>
       <div class="dchips">
         <div class="chip">${fmtLabel(b,true)}</div>
         ${b.coleccion?`<div class="chip">📚 ${esc(b.coleccion)}${b.coleccion_orden?' · Vol. '+esc(b.coleccion_orden):''}</div>`:''}
@@ -2505,27 +2557,26 @@ function renderDetailShell(b){
         ${getManualGenre(b.id).map(g=>`<div class="chip cat manual-genre">${esc(g)}</div>`).join('')}
         <button class="chip" style="cursor:pointer;font-size:11px" onclick="openGenreEdit(${b.id})">✏️ Género</button>
       </div>
-      <div id="d-gbr" class="dgbr" style="${gbR>0?'':'display:none'}">
-        <div class="dgbr-st">${starsHtml(gbR,'m','15px')}</div><span class="dgbr-n">${gbR}/10</span><span class="dgbr-s">${gbSrc(b)}</span>
-      </div>
-      <div class="dsyn${synCache[b.id]?'':' loading'}" id="d-syn">${esc(synCache[b.id]||'Buscando sinopsis…')}</div>
+      ${usec(other(me))}
+      ${sameAuthorHtml(b)}
       ${tagRowHtml(b.id)}
-      ${getLoan(b)?loanHtml(b):''}
       <div class="det-actions">
-        ${isWish?`<button class="own-btn" onclick="markOwned(${b.id})">✓ Ya lo tengo</button>`:''}
-        ${getEpub(b.id)&&EPUB_URL?`<button class="own-btn" id="kd-btn" onclick="sendKindle(${b.id})">Enviar al Kindle</button>`:''}
         <button class="det-act edit" onclick="openEdit(${b.id})">✏️ Editar</button>
         <button class="det-act" onclick="openCoverSheet(${b.id})">🖼️ Portada</button>
         ${fixCov(b.id)&&FIX[b.id].s?'':`<button class="det-act" onclick="refetchBook(${b.id})" title="Volver a buscar portada, sinopsis y nota">🔄 Datos</button>`}
         ${getLoan(b)?'':loanHtml(b)}
       </div>
-      ${sameAuthorHtml(b)}
-      ${usec('m')}
-      ${usec('j')}
       <div style="height:8px"></div>
     </div>`;
   observeCovers(document.getElementById('det-body'));
 }
+// Sinopsis recortada a cuatro líneas, con «Leer más» solo si hace falta
+let _synOpen=0;
+function synFit(id){
+  const e=document.getElementById('d-syn'),m=document.getElementById('d-more');if(!e||!m)return;
+  const open=_synOpen===id;m.style.display=open||e.scrollHeight>e.clientHeight+2?'':'none';m.textContent=open?'Leer menos':'Leer más';
+}
+function synToggle(id){_synOpen=_synOpen===id?0:id;document.getElementById('d-syn').classList.toggle('cut',!_synOpen);synFit(id);}
 function sameAuthorHtml(b){
   if(!b.autor)return'';
   const others=books.filter(x=>x.id!==b.id&&norm(x.autor)===norm(b.autor)&&getStatus(x)!=='wish');
@@ -2533,25 +2584,27 @@ function sameAuthorHtml(b){
   others.sort((a,c)=>(parseInt(a.coleccion_orden)||999)-(parseInt(c.coleccion_orden)||999));
   return`<div style="margin-bottom:14px">
     <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Más de ${esc(b.autor.split(' ').slice(-1)[0])} en vuestra biblioteca (${others.length})</div>
-    <div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px">
-      ${others.slice(0,12).map(x=>{
+    <div class="sa-grid">
+      ${others.slice(0,4).map(x=>{
         const[xsc]=statusLabel(getStatus(x));
-        return`<div onclick="openDetail(${x.id})" role="button" tabindex="0" style="flex-shrink:0;cursor:pointer;text-align:center;width:60px">
-          <div style="width:60px;height:84px;border-radius:6px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;box-shadow:var(--s0);margin-bottom:4px">
+        return`<div onclick="openDetail(${x.id})" role="button" tabindex="0" style="cursor:pointer;text-align:center;min-width:0">
+          <div style="width:100%;aspect-ratio:5/7;border-radius:6px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;box-shadow:var(--s0);margin-bottom:4px">
             <div style="position:absolute;inset:0;background:${bg(x)}"></div>
             ${imgHtml(x,'','position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1')}
             <span style="font-size:20px;position:relative;z-index:0">${em(x)}</span>
           </div>
-          <div style="font-size:9px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60px">${esc(x.titulo)}</div>
+          <div style="font-size:11px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.titulo)}</div>
           <div class="rbadge ${xsc}" style="font-size:9px;padding:1px 5px;margin-top:2px;display:inline-block">${xsc==='read'?'✓':xsc==='reading'?'📖':'—'}</div>
         </div>`;}).join('')}
     </div>
+    ${others.length>4?`<button class="d-more" onclick="closeSheet('ov-detail');goTo('lib');filterByAuthor(${jsq(b.autor)})">Ver todos</button>`:''}
   </div>`;
 }
 function updateDetailDynamic(b){
   if(getCov(b.id))applyImg(b.id,getCov(b.id));
   const synEl=document.getElementById('d-syn');
   if(synEl){synEl.textContent=synCache[b.id]||'Sinopsis no disponible.';synEl.classList.remove('loading');}
+  synFit(b.id);
   const gbR=getGbR(b),gbrEl=document.getElementById('d-gbr');
   if(gbrEl&&gbR>0){gbrEl.style.display='flex';gbrEl.innerHTML=`<div class="dgbr-st">${starsHtml(gbR,'m','15px')}</div><span class="dgbr-n">${gbR}/10</span><span class="dgbr-s">${gbSrc(b)}</span>`;}
   const chips=document.querySelector('#det-body .dchips');
@@ -2988,15 +3041,8 @@ function renderStats(){
     </div>
     <div class="sectit">Top Manuel</div><div class="slist">${topHtml('m')}</div>
     <div class="sectit">Top Mª Jesús</div><div class="slist">${topHtml('j')}</div>
-    <div class="sectit">Manuel recomienda a Mª Jesús</div><div class="xsec">${crossHtml('m','j')}</div>
-    <div class="sectit">Mª Jesús recomienda a Manuel</div><div class="xsec">${crossHtml('j','m')}</div>
     <div class="sectit">Compatibilidad de gustos</div>${compatHtml()}
-    <div class="sectit">Lecturas compartidas</div>
-    <div class="slist" style="margin-bottom:20px">${sharedReadsHtml()}</div>
-    <div style="display:flex;gap:8px;margin-bottom:16px">
-      <button style="flex:1;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);font-size:14px;font-weight:600;color:var(--t2);padding:13px;cursor:pointer" onclick="exportCsv()">📋 Exportar CSV</button>
-      ${isAdmin()?`<button style="flex:1;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);font-size:14px;font-weight:600;color:var(--t2);padding:13px;cursor:pointer" onclick="openSheet('ov-backup')">💾 Backup</button>`:''}
-    </div>`;
+    <div style="height:16px"></div>`;
   observeCovers(document.getElementById('stats-content'));
 }
 function compatHtml(){
@@ -3025,31 +3071,6 @@ function topHtml(u){
   if(!list.length)return`<div style="padding:16px;font-size:14px;color:var(--t3)">Sin valoraciones aún</div>`;
   const col=u==='m'?'var(--gold)':'var(--mj)';
   return list.map((b,i)=>`<div class="srow" onclick="openDetail(${b.id})" role="button" tabindex="0"><div class="srnk">${i+1}</div><div class="srinf"><div class="srtit">${esc(b.titulo)}</div><div class="sraut">${esc(b.autor||'—')}</div></div><div class="srnota" style="color:${col}">${getMyR(b,u)}</div></div>`).join('');
-}
-function crossHtml(from,to){
-  const fn=UNAME[from],tn=UNAME[to];
-  const list=books.filter(b=>isRead(b,from)&&!isRead(b,to)&&getMyR(b,from)>0).sort((a,b)=>getMyR(b,from)-getMyR(a,from)).slice(0,8);
-  if(!list.length)return`<div style="padding:16px;font-size:14px;color:var(--t3)">${fn} necesita valorar libros que ${tn} no haya leído</div>`;
-  return list.map(b=>`<div class="xrow" onclick="openDetail(${b.id})" role="button" tabindex="0"><div class="xthumb"><div class="xtbg" style="background:${bg(b)}"></div>${imgHtml(b)}<span class="xtem">${em(b)}</span></div><div class="xinf"><div class="xtit">${esc(b.titulo)}</div><div class="xaut">${esc(b.autor||'—')}</div><span class="xtag ${from}">${getMyR(b,from)}/10 · ${fn}</span></div></div>`).join('');
-}
-function sharedReadsHtml(){
-  const shared=books.filter(b=>isRead(b,'m')&&isRead(b,'j'));
-  if(!shared.length)return`<div style="padding:16px;font-size:14px;color:var(--t3)">Aún no habéis leído ningún libro en común</div>`;
-  shared.sort((a,b)=>(getMyR(b,'m')+getMyR(b,'j'))-(getMyR(a,'m')+getMyR(a,'j')));
-  return shared.slice(0,10).map(b=>{
-    const nm=getMyR(b,'m'),nj=getMyR(b,'j'),diff=nm&&nj?Math.abs(nm-nj):null;
-    return`<div class="shared-row" onclick="openDetail(${b.id})" role="button" tabindex="0">
-      <div class="shared-thumb"><div class="shared-thumb-bg" style="background:${bg(b)}"></div>${imgHtml(b)}<span class="shared-thumb-em">${em(b)}</span></div>
-      <div class="shared-inf">
-        <div class="shared-tit">${esc(b.titulo)}</div><div class="shared-aut">${esc(b.autor||'—')}</div>
-        <div class="shared-notes">
-          ${nm?`<span class="shared-note-m">M: ${nm}/10</span>`:'<span class="shared-note-m" style="opacity:.4">M: —</span>'}
-          ${nj?`<span class="shared-note-j">MJ: ${nj}/10</span>`:'<span class="shared-note-j" style="opacity:.4">MJ: —</span>'}
-          ${diff!==null?`<span style="font-size:11px;color:var(--t3)">${diff===0?'Misma nota':'Diferencia: '+diff}</span>`:''}
-        </div>
-      </div>
-    </div>`;
-  }).join('');
 }
 
 // ════════════════════════════════════════════════════
@@ -4011,6 +4032,97 @@ async function sendKindle(id){
   try{await drive('enviar',{libro:f,a:kindleAddr(),titulo:b.titulo});showToast('📨 Enviado. Llegará a tu Kindle en unos minutos, si tiene wifi');}
   catch(e){showToast(e.message==='GRANDE'?'Pesa demasiado para el correo. Compártelo desde Drive':'⚠️ '+e.message,open);}
   _kdBusy=false;if(bt()){bt().disabled=false;bt().textContent='Enviar al Kindle';}
+}
+
+// ── PUNTUAR LO LEÍDO, UNO DETRÁS DE OTRO ─────────────
+let _rtSkip=new Set(),_rtPrev=[];
+const toRate=u=>books.filter(b=>isRead(b,u)&&!getMyR(b,u)).sort((a,b)=>(getDate(b,u)||'').localeCompare(getDate(a,u)||''));
+function openRate(){
+  if(authEmail&&user!==myUser())switchUser(myUser());
+  _rtSkip=new Set();_rtPrev=[];drawRate();openSheet('ov-rate');
+}
+function drawRate(){
+  const all=toRate(user),b=all.find(x=>!_rtSkip.has(x.id)),body=ensureSheet('ov-rate','¿Qué nota le pones?');
+  const back=_rtPrev.length?'<button class="ad-man" onclick="rateBack()">Volver al anterior</button>':'';
+  if(!b){body.innerHTML=`<div class="rt"><div class="dr-n" style="padding:22px 0">${all.length?'Has visto todos. Los que has saltado seguirán aquí para otro día.':'Todo lo que has leído tiene nota.'}</div><button class="btn btn-p" style="width:100%" onclick="closeSheet('ov-rate')">Listo</button>${back}</div>`;return;}
+  const n=all.filter(x=>!_rtSkip.has(x.id)).length;
+  body.innerHTML=`<div class="rt"><div class="rt-n">${n===1?'Es el último':`Quedan ${n}. Déjalo cuando quieras.`}</div>
+    <div class="rt-cov"><div class="tbg" style="background:${bg(b)}"></div>${imgHtml(b)}<span class="tem">${em(b)}</span></div>
+    <div class="pick-tit">${esc(b.titulo)}</div><div class="pick-aut">${esc(b.autor||'')}</div>
+    <div class="rt-g">${Array.from({length:10},(_,i)=>`<button onclick="rateIt(${b.id},${i+1})" aria-label="${i+1} de 10">${i+1}</button>`).join('')}</div>
+    <button class="btn btn-s" style="width:100%" onclick="rateIt(${b.id},0)">No me acuerdo, saltar</button>${back}</div>`;
+  observeCovers(body);
+}
+function rateIt(id,n){
+  if(!onlyOwn(user))return;
+  _rtPrev.push(id);if(n)setOv(id,user,{nota:n});else _rtSkip.add(id);
+  drawRate();rerenderCurrent();
+}
+function rateBack(){const id=_rtPrev.pop();if(_rtSkip.has(id))_rtSkip.delete(id);else setOv(id,user,{nota:0});
+  const rest=toRate(user).filter(b=>b.id!==id&&!_rtSkip.has(b.id)).map(b=>b.id);rest.forEach(x=>_rtSkip.add(x));drawRate();rest.forEach(x=>_rtSkip.delete(x));rerenderCurrent();}
+
+async function shareWish(){
+  const l=books.filter(b=>getStatus(b,user)==='wish');if(!l.length)return;
+  const text=`Libros que ${canEdit(user)?'me':'a '+UNAME[user]+' le'} gustaría tener:\n\n${l.map(b=>{const f=getWishFmt(b,user);return`• ${b.titulo}${b.autor?', de '+b.autor:''}${f==='fisico'?' (en papel)':f==='digital'?' (digital)':''}`;}).join('\n')}`;
+  try{if(navigator.share){await navigator.share({text});return;}}catch(e){if(e.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(text);showToast('📋 Lista copiada. Pégala donde quieras');}catch(e){prompt('Copia la lista:',text);}
+}
+
+// ── COPIAS DE SEGURIDAD EN DRIVE ─────────────────────
+// Una a la semana, sola. El programa de Drive no repite si ya hay una reciente (la pudo hacer el otro móvil).
+const copyData=()=>{const d={...ov};delete d.__config;return JSON.stringify({version:2,date:new Date().toISOString(),users:['m','j'],data:d});};
+let _cpOn=false;
+async function autoCopy(){
+  if(_cpOn||Date.now()-(+lsGet('cx-copia','0')||0)<WEEK||Object.keys(ov).length<20)return;
+  _cpOn=true;
+  try{const r=await drive('copia',{datos:copyData()});if(r.fecha)lsSet('cx-copia',String(r.fecha));}catch(e){console.warn('copia',e);}
+}
+const cpDate=t=>new Date(t).toLocaleString('es-ES',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+async function openCopies(){
+  const body=ensureSheet('ov-copias','Copias de seguridad');openSheet('ov-copias');
+  const draw=x=>{body.innerHTML=`<div class="cp"><p>Codex guarda solo una copia cada semana en vuestro Drive, en la carpeta «Copias de Codex», con las lecturas, notas y fechas de los dos.</p>${x}
+    <button class="btn btn-p d-main" onclick="copyNow(this)">Guardar una copia ahora</button>
+    <button class="ad-man" onclick="openSheet('ov-backup')">Usar un archivo de este móvil</button></div>`;};
+  draw('<p>Mirando las copias…</p>');
+  try{const l=(await drive('copias')).copias||[];
+    draw(l.length?`<div style="margin-bottom:16px">${l.slice(0,8).map(c=>`<div class="cp-r"><span>${cpDate(c.fecha)}</span><button class="lt-go" onclick="askRecover(${jsq(c.id)},${+c.fecha})">Recuperar</button></div>`).join('')}</div>`:'<p>Todavía no hay ninguna copia.</p>');
+  }catch(e){draw(`<p>⚠️ ${esc(e.message)}</p>`);}
+}
+async function copyNow(bt){
+  bt.disabled=true;bt.textContent='Guardando…';
+  try{const r=await drive('copia',{datos:copyData(),ahora:true});lsSet('cx-copia',String(r.fecha));showToast('✓ Copia guardada en Drive');openCopies();}
+  catch(e){showToast('⚠️ '+e.message);bt.disabled=false;bt.textContent='Guardar una copia ahora';}
+}
+function askRecover(id,t){
+  ensureSheet('ov-copias','¿Recuperar esta copia?').innerHTML=`<div class="cp"><p><b>${cpDate(t)}</b></p><p>Las lecturas, notas y fechas de los dos volverán a como estaban ese día. Los libros y apuntes que hayáis añadido después se quedan.</p><p>Antes se guarda una copia de cómo está todo ahora, por si quieres volver.</p>
+    <button class="btn btn-p d-main" onclick="recoverCopy(${jsq(id)},this)">Sí, recuperar</button><button class="btn btn-s d-main" onclick="openCopies()">No, dejarlo como está</button></div>`;
+}
+async function recoverCopy(id,bt){
+  bt.disabled=true;bt.textContent='Recuperando…';
+  try{
+    const c=JSON.parse((await drive('leercopia',{id})).datos);if(!isObj(c.data))throw new Error('La copia no se puede leer');
+    await drive('copia',{datos:copyData(),ahora:true});
+    const n=applyCopy(c.data);closeSheet('ov-copias');showToast(n?'✓ Copia recuperada':'Todo estaba ya igual que en la copia');
+  }catch(e){showToast('⚠️ '+e.message);bt.disabled=false;bt.textContent='Sí, recuperar';}
+}
+// Lo de la copia manda aunque sea más antiguo; lo que no está en ella no se toca, salvo libros borrados después.
+function applyCopy(data){
+  const now=Date.now();let n=0;
+  const mix=(l,r)=>isObj(r)?{...(isObj(l)?l:{}),...clone(r)}:clone(r);
+  for(const k in data){
+    const r=data[k];if(!isObj(r)||k==='__config'||k==='__notifs')continue;
+    if(k==='__books'){
+      const lb=bookOv();
+      for(const id in r){if(!isObj(r[id]))continue;const l=lb[id],x=mix(l,r[id]);if(l?._del&&!r[id]._del)x._del=false;x._t=l?._t;if(same(l,x))continue;x._t=now;lb[id]=x;markDirty(k,id);n++;}
+      continue;
+    }
+    const l=isObj(ov[k])?ov[k]:(ov[k]={});
+    for(const u of['m','j']){if(r[u]===undefined)continue;const x=mix(l[u],r[u]);if(!same(l[u],x)){l[u]=x;touchUser(k,u);n++;}}
+    const rb=bookFields(r),x={...bookFields(l),...clone(rb)};if(!same(bookFields(l),x)){Object.assign(l,x);touchBook(k);n++;}
+  }
+  const lb=bookOv();for(const id in lb)if(lb[id]?._del&&!data.__books?.[id]){lb[id]={...lb[id],_del:false,_t:now};markDirty('__books',id);n++;}
+  if(n){persist();refreshBooks();buildFilterOptions();rerenderCurrent();}
+  return n;
 }
 
 // ── INSTALAR EN EL MÓVIL ─────────────────────────────
