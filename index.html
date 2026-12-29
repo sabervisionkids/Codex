@@ -777,7 +777,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--gold);o
 .hm-bot .hm-kd{margin:0;padding:7px 12px;white-space:nowrap}
 .hm-fs{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--rx);padding:2px 14px;margin-bottom:10px}
 .hm-fr{display:flex;align-items:center;gap:10px;min-height:54px}.hm-fr+.hm-fr{border-top:1px solid var(--bd)}
-.hm-gl{width:66px;flex-shrink:0;font-size:14.5px;font-weight:600;color:var(--t1)}
+.hm-gl{width:70px;flex-shrink:0;font-size:14.5px;font-weight:600;color:var(--t1)}
 .hm-seg,.hm-s{flex:1;min-width:0;height:40px;box-sizing:border-box;background-color:var(--sf);border:1px solid var(--bd);border-radius:11px}
 .hm-seg{display:flex;overflow:hidden}.hm-seg button{flex:1;background:none;border:none;color:var(--t1);font-size:14.5px;font-weight:500;padding:0 4px;white-space:nowrap}
 .hm-seg button+button{border-left:1px solid var(--bd)}.hm-seg button.on{background:var(--gold);color:#0d0d0f;font-weight:700}:root.light .hm-seg button.on{color:#fff}.hm-seg button:disabled{color:var(--t4)}
@@ -1897,7 +1897,7 @@ function setTag(t){fTag=t;syncSegs();visible=PAGE;renderLib();}
 function syncSegs(){document.querySelectorAll('[data-fmt]').forEach(e=>e.classList.toggle('on',e.dataset.fmt===fFormat));document.querySelectorAll('[data-tag]').forEach(e=>e.classList.toggle('on',e.dataset.tag===fTag));}
 function updateGenreFilter(){
   const cnt={};books.forEach(b=>getGenres(b).forEach(g=>{cnt[g]=(cnt[g]||0)+1;}));
-  const sorted=Object.entries(cnt).filter(([,c])=>c>=2).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  const sorted=Object.entries(cnt).filter(([,c])=>c>=2).sort((a,b)=>b[1]-a[1]);
   const row=document.getElementById('genre-filter-row');if(!row)return;
   document.getElementById('genre-frow').style.display=sorted.length?'block':'none';
   if(!sorted.length){row.style.display='none';return;}
@@ -3710,37 +3710,50 @@ function hmVals(k,r,ctx){
   if(k==='g')return getGenres(b);
   if(k==='len'){const p=getPages(b);return Object.keys(HM_LEN).filter(x=>HM_LEN[x][1](p));}
   if(k==='au')return b.autor?[b.autor,ctx.au.has(norm(b.autor))?'_ya':'_nuevo']:[];
-  if(k==='saga')return!b.coleccion?['suelto']:r.mid?[]:[ctx.sg.has(b.coleccion)?'seguir':'empezar'];
+  if(k==='saga')return!b.coleccion?['suelto']:['saga','='+b.coleccion,!r.mid&&r.why.length&&(ctx.sg.has(b.coleccion)?'seguir':'empezar')];
   if(k==='nota'){const o=other(user);return[(isRead(b,o)&&getMyR(b,o)>=7||ctx.rec.has(b.id))&&'otro',getGbR(b)>=8&&'lect'];}
   return[];
 }
+// De dónde se busca: todos los que tenéis (el mismo total que la Biblioteca) o solo los que no has leído
+let hmAll=lsGet('cx-hmall','1')==='1';
+function hmScope(v){hmAll=v;lsSet('cx-hmall',v?'1':'0');_hmShow=10;renderFind();document.querySelector(`#hm-find [data-hv="${v?'todos':'sinleer'}"]`)?.focus({preventScroll:true});}
+const hmUnread=b=>['unread','next'].includes(getStatus(b));
+function hmPool(){
+  const sc=scoreBooks(user),got=new Set(sc.map(r=>r.b.id));
+  const rest=books.filter(b=>getStatus(b)!=='wish'&&!got.has(b.id)).sort((a,b)=>hmUnread(b)-hmUnread(a)||a.titulo.localeCompare(b.titulo,'es')).map(b=>({b,s:0,mid:false,why:[]}));
+  return[...sc,...rest];
+}
+function hmNote(b){const st=getStatus(b),n=getMyR(b),l=getLoan(b);return l?'Prestado':st==='read'?'Ya leído'+(n?` · tu nota ${n}`:''):st==='reading'?'Lo estás leyendo':'';}
 function hmCtx(){const rd=books.filter(b=>isRead(b,user));return{au:new Set(rd.filter(b=>b.autor).map(b=>norm(b.autor))),sg:new Set(rd.map(b=>b.coleccion).filter(Boolean)),rec:new Set(getNotifs(user).map(n=>n.bookId))};}
 function hmFits(r,ctx,skip){return Object.keys(hm).every(k=>k===skip||!hm[k].length||hmVals(k,r,ctx).some(v=>v&&hm[k].includes(v)));}
 function hmSet(k,v){hm={...hm,[k]:v&&!hm[k].includes(v)?[v]:[]};_hmShow=10;renderFind();[...document.querySelectorAll('#hm-find [data-hv]')].find(e=>e.dataset.hv===k+v||e.dataset.hv===k)?.focus({preventScroll:true});}
 function hmClear(){hm=hmNew();_hmShow=10;renderFind();}
 function renderFind(){
   const el=document.getElementById('hm-find');if(!el)return;
-  const all=scoreBooks(user),ctx=hmCtx();if(!all.length){el.innerHTML='';return;}
-  let h=`<div class="hm-h">¿Qué te apetece?</div><div class="hm-n">Elige lo que quieras y salen los que tenéis sin leer.</div>${hmFilters(all,ctx)}`;
+  const own=hmPool(),nr=own.filter(r=>hmUnread(r.b)),all=hmAll?own:nr,ctx=hmCtx();if(!own.length){el.innerHTML='';return;}
+  let h=`<div class="hm-h">¿Qué te apetece?</div><div class="hm-n">Elige lo que quieras y salen los libros que lo cumplen.</div>${hmFilters(all,ctx,own.length,nr.length)}`;
   if(hmOn()){
-    const fit=all.filter(r=>hmFits(r,ctx));
+    const fit=all.filter(r=>hmFits(r,ctx)),noPg=hm.len.length?all.filter(r=>!getPages(r.b)&&hmFits(r,ctx,'len')).length:0;
     h+=`<div class="hm-res"><span role="status">${fit.length?`${fit.length} ${fit.length===1?'libro':'libros'}`:'Ningún libro cumple todo eso'}</span><button class="hm-clr" onclick="hmClear()">Quitar todo</button></div>`
+      +(noPg?`<div class="hm-n">${noPg===1?'Hay 1 libro más que no tiene':`Hay ${noPg} libros más que no tienen`} apuntadas las páginas.</div>`:'')
       +(fit.length?`<div class="hm-list">${fit.slice(0,_hmShow).map(hmRow).join('')}</div>`:'')
       +(fit.length>_hmShow?`<button class="btn btn-s hm-big" onclick="_hmShow+=10;renderFind()">Ver más</button>`:'');
   }
   el.innerHTML=h;observeCovers(el);
 }
-function hmFilters(all,ctx){
-  const n={};for(const k in hm){const c=n[k]={};all.forEach(r=>{if(hmFits(r,ctx,k))hmVals(k,r,ctx).forEach(v=>{if(v)c[v]=(c[v]||0)+1;});});}
+function hmFilters(all,ctx,nAll,nNew){
+  const n={},tot={};for(const k in hm){const c=n[k]={};tot[k]=0;all.forEach(r=>{if(hmFits(r,ctx,k)&&++tot[k])hmVals(k,r,ctx).forEach(v=>{if(v)c[v]=(c[v]||0)+1;});});}
   const row=(l,body)=>`<div class="hm-fr"><span class="hm-gl">${l}</span>${body}</div>`;
   const seg=(k,l,os)=>row(l,`<div class="hm-seg" role="group" aria-label="${l}">${os.map(([v,t,a])=>{const on=hm[k].includes(v);return`<button class="${on?'on':''}" data-hv="${k+v}" aria-pressed="${on}" ${a?`aria-label="${a}"`:''} ${on||n[k][v]?'':'disabled'} onclick="hmSet('${k}','${v}')">${t}</button>`;}).join('')}</div>`);
-  const sel=(k,l,os)=>{const cur=hm[k][0]||'';return row(l,`<select class="hm-s ${cur?'on':''}" data-hv="${k}" aria-label="${l}" onchange="hmSet('${k}',this.value)"><option value="">Cualquiera</option>${os.filter(([v])=>n[k][v]||v===cur).map(([v,t])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(t)}${v===cur?'':` (${n[k][v]})`}</option>`).join('')}</select>`);};
+  const sel=(k,l,os)=>{const cur=hm[k][0]||'';return row(l,`<select class="hm-s ${cur?'on':''}" data-hv="${k}" aria-label="${l}" onchange="hmSet('${k}',this.value)"><option value="">Cualquiera${cur?'':` (${tot[k]})`}</option>${os.filter(([v])=>n[k][v]||v===cur).map(([v,t])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(t)}${v===cur?'':` (${n[k][v]})`}</option>`).join('')}</select>`);};
   const names=k=>[...new Set([...Object.keys(n[k]),...hm[k]])].filter(v=>v[0]!=='_');
-  return`<div class="hm-fs">${seg('fmt','Formato',[['fisico','Papel'],['digital','Digital']])}
+  const sc=(v,id,t,c)=>`<button class="${hmAll===v?'on':''}" data-hv="${id}" aria-pressed="${hmAll===v}" onclick="hmScope(${v})">${t} (${c})</button>`;
+  return`<div class="hm-fs">${row('Libros',`<div class="hm-seg" role="group" aria-label="Buscar en">${sc(true,'todos','Todos',nAll)}${sc(false,'sinleer','Sin leer',nNew)}</div>`)}
+    ${seg('fmt','Formato',[['fisico','Papel'],['digital','Digital']])}
     ${seg('len','Páginas',[['corto','− 250','Hasta 250 páginas'],['medio','250 – 450','De 250 a 450 páginas'],['largo','+ 450','Más de 450 páginas']])}
     ${sel('g','Tema',names('g').sort((a,b)=>a.localeCompare(b,'es')).map(g=>[g,g]))}
     ${sel('au','Autor',[['_ya','Alguno que ya he leído'],['_nuevo','Alguno nuevo para mí'],...names('au').sort((a,b)=>a.localeCompare(b,'es')).map(a=>[a,a])])}
-    ${sel('saga','Saga',[['suelto','Libro suelto'],['empezar','Empezar una saga'],['seguir','Seguir una saga']])}
+    ${sel('saga','Saga',[['suelto','Libro suelto'],['saga','De una saga'],['empezar','Empezar una saga'],['seguir','Seguir una saga'],...names('saga').filter(v=>v[0]==='=').sort((a,b)=>a.localeCompare(b,'es')).map(v=>[v,v.slice(1)])])}
     ${sel('nota','Notas',[['otro',`Le gustó a ${UNAME[other(user)]}`],['lect','8 o más de los lectores']])}</div>`;
 }
 const HM_N=5;
@@ -3808,8 +3821,8 @@ const kdSm=t=>t==='Enviar al Kindle'?'Al Kindle':t;
 const kdTxt=id=>_kdSent.has(id)?'Enviado ✓':'Enviar al Kindle';
 function kdBtn(b,cls,sm){return getEpub(b.id)&&EPUB_URL&&canEdit(user)?`<button class="${cls}" data-kd="${b.id}" ${sm?'data-sm="1" aria-label="Enviar al Kindle: '+esc(b.titulo)+'"':''} onclick="event.stopPropagation();sendKindle(${b.id})">${sm?kdSm(kdTxt(b.id)):kdTxt(b.id)}</button>`:'';}
 function hmRow(r){
-  const b=r.b,pg=getPages(b),g=getGenres(b)[0];
-  const why=(r.why.find(w=>!/^(★|🎲|🎭)/u.test(w))||'').replace(/^(?:\p{Extended_Pictographic}\uFE0F?)\s*/u,'');
+  const b=r.b,pg=getPages(b),gs=getGenres(b),g=gs.includes(hm.g[0])?hm.g[0]:gs[0];
+  const why=hmNote(b)||(r.why.find(w=>!/^(★|🎲|🎭)/u.test(w))||'').replace(/^(?:\p{Extended_Pictographic}\uFE0F?)\s*/u,'');
   return`<div class="hm-row" data-book-id="${b.id}" onclick="openDetail(${b.id})" role="button" tabindex="0">
     <div class="hm-cov"><div class="tbg" style="background:${bg(b)}"></div>${imgHtml(b)}<span class="tem">${em(b)}</span></div>
     <div class="hm-txt"><div class="hm-tit">${esc(b.titulo)}</div><div class="hm-au">${[esc(b.autor||''),g?esc(g):''].filter(Boolean).join(' · ')}</div>${why?`<div class="hm-why">${esc(why)}</div>`:''}
