@@ -269,7 +269,7 @@ body.searching #page-lib .hdr,body.searching #page-lib .pills-wrap{display:none}
 .lt-go{border-radius:20px;font-size:13px;font-weight:700;padding:9px 15px;border:1px solid var(--gbd);background:var(--gbg);color:var(--gold)}
 .dr-n{font-size:15px;line-height:1.55;color:var(--t1);padding:6px 20px}
 .dr-n ul{margin:6px 0 0;padding-left:20px;color:var(--t2);font-size:14px}
-.dr-f{padding:12px 20px;border-top:1px solid var(--bd)}.dr-f small{display:block;color:var(--t3);font-size:12.5px;margin-bottom:8px;overflow-wrap:anywhere}.dr-f .fin{margin-bottom:8px}
+.dr-f{padding:12px 20px;border-top:1px solid var(--bd)}.dr-f small{display:block;color:var(--t3);font-size:12.5px;margin-bottom:8px;overflow-wrap:anywhere}.dr-f .fin{margin-bottom:8px}.dr-q{font-size:15px;line-height:1.5;margin-bottom:10px}.dr-b{display:flex;gap:8px}.dr-b .btn{flex:1}
 .inst{margin:8px 20px 12px;padding-left:22px;font-size:15px;line-height:1.5;color:var(--t1)}.inst li{margin-bottom:10px}
 .inst-n{font-size:13px;line-height:1.5;color:var(--t2);padding:14px 20px 4px}
 .login-inst{background:none;border:none;color:var(--gold);font-size:14px;font-weight:600;padding:14px;margin-top:10px}
@@ -2759,7 +2759,7 @@ function setStatus(id,u,ns){
 function markOwned(id,fmt){
   const b=bookById(id);if(!b)return;
   const wf=fmt||getWishFmt(b,'m')||getWishFmt(b,'j');
-  b.pendiente_lista=false;if(wf)b.formato=wf;
+  b.pendiente_lista=false;if(wf)b.formato=wf;putSaga(b);
   saveBookOv(b);
   ['m','j'].forEach(u=>{if(ov[id]?.[u]?.status==='wish')setOv(id,u,{status:'unread'});});
   books=dropOwnedWishes(books);
@@ -2826,6 +2826,8 @@ function checkSagaSuggest(){
   const tit=norm(document.getElementById('a-t').value),aut=norm(document.getElementById('a-a').value);
   const el=document.getElementById('saga-sug');sugCol=null;sugOrd=null;
   if(!tit&&!aut||editingId){el.classList.remove('vis');return;}
+  const k=sagaKnown(document.getElementById('a-t').value,document.getElementById('a-a').value);
+  if(k){sugCol=k.saga;sugOrd=k.orden;el.innerHTML=`💡 Es el vol. ${k.orden} de <strong>${esc(k.saga)}</strong>. Pulsa para ponerlo`;el.classList.add('vis');return;}
   for(const[col,data]of Object.entries(colData())){
     const authM=aut&&data.authors.some(a=>{const na=norm(a);return na.includes(aut)||aut.includes(na.split(' ').pop());});
     const titM=norm(col).split(' ').some(w=>w.length>3&&tit.includes(w));
@@ -3903,6 +3905,7 @@ function adAdd(i){
   const x=adRes[i];if(!x||adHas(x))return;
   const wish=addType==='wish',now=Date.now();
   const nb={id:now,added:now,autor:x.a,titulo:x.t,leido_manuel:false,leido_mj:false,formato:adFmt,coleccion:null,coleccion_orden:null,pendiente_lista:wish};
+  if(!wish)putSaga(nb);
   books.unshift(nb);saveBookOv(nb);
   if(x.cov){ov[now]={...(ov[now]||{}),cover:x.cov};touchBook(now);persist();}
   if(wish)setOv(now,user,{status:'wish',wishFmt:adFmt==='ambos'?'':adFmt});
@@ -3978,6 +3981,49 @@ function parseRuta(ruta){
   const m=saga&&f.match(/^(.*?)\s+(\d+(?:\.\d+)?)\.\s+(.+)$/);
   return{autor:p[0]||'',titulo:m?m[3]:f,saga:m?saga:'',orden:m?m[2]:'',completo:f};
 }
+// ── SAGA DE UN LIBRO NUEVO ───────────────────────────
+// Tomos que os faltan de vuestras sagas: si llega uno, entra solo en su sitio.
+const SAGA_TOMOS={"Capitán Riley":["Fernando Gamboa",{"2":"Tinieblas"}],"Nuria Badal":["Fernando Gamboa",{"1":"Redención"}],"Crónica del asesino de reyes":["Patrick Rothfuss",{"1":"El nombre del viento","2":"El temor de un hombre sabio"}],"El Señor de los Anillos":["J. R. R. Tolkien",{"1":"La comunidad del anillo","2":"Las dos torres","3":"El retorno del rey"}],"El corredor del laberinto":["James Dashner",{"1":"El corredor del laberinto","2":"Las pruebas","3":"La cura mortal"}],"El maestro del Prado":["Javier Sierra",{"1":"El maestro del Prado"}],"El ocho":["Katherine Neville",{"2":"El fuego"}],"El poder de la sangre":["José Luis Corral",{"1":"Matar al rey"}],"Los Austrias":["José Luis Corral",{"2":"El tiempo en sus manos","3":"El dueño del mundo"}],"El tatuador de Auschwitz":["Heather Morris",{"1":"El tatuador de Auschwitz","2":"El viaje de Cilka"}],"La enfermera de Auschwitz":["Anna Stuart",{"1":"La enfermera de Auschwitz"}],"Historia de la literatura":["Santiago Posteguillo",{"1":"La noche en que Frankenstein leyó el Quijote"}],"Julia Domna":["Santiago Posteguillo",{"2":"Y Julia retó a los dioses"}],"La casa de los espíritus":["Isabel Allende",{"3":"Retrato en sepia"}],"Las aventuras del capitán Alatriste":["Arturo Pérez-Reverte",{"1":"El capitán Alatriste","2":"Limpieza de sangre","3":"El sol de Breda","4":"El oro del rey","5":"El caballero del jubón amarillo","6":"Corsarios de Levante","7":"El puente de los Asesinos"}],"Los asesinatos de filósofos":["Marcos Chicot",{"1":"El asesinato de Pitágoras","2":"El asesinato de Sócrates","3":"El asesinato de Platón"}],"Los valles tranquilos":["Dolores Redondo",{"3":"Todas las noches, todas las ciudades"}],"Luis María Monroy":["Jesús Sánchez Adalid",{"2":"La sublime puerta"}],"Memorias de un médico":["Alejandro Dumas",{"1":"José Bálsamo","3":"Ángel Pitou","4":"La condesa de Charny"}],"Torquemada":["Benito Pérez Galdós",{"2":"Torquemada en la cruz","3":"Torquemada en el purgatorio","4":"Torquemada y San Pedro"}],"Episodios nacionales":["Benito Pérez Galdós",{"1":"Trafalgar","2":"La corte de Carlos IV","3":"El 19 de marzo y el 2 de mayo","4":"Bailén","5":"Napoleón en Chamartín","6":"Zaragoza","7":"Gerona","8":"Cádiz","9":"Juan Martín el Empecinado","10":"La batalla de los Arapiles","11":"El equipaje del rey José","12":"Memorias de un cortesano de 1815","13":"La segunda casaca","14":"El Grande Oriente","15":"El 7 de julio","16":"Los cien mil hijos de San Luis","17":"El terror de 1824","18":"Un voluntario realista","19":"Los apostólicos","20":"Un faccioso más y algunos frailes menos","21":"Zumalacárregui","22":"Mendizábal","23":"De Oñate a La Granja","24":"Luchana","25":"La campaña del Maestrazgo","26":"La estafeta romántica","27":"Vergara","28":"Montes de Oca","29":"Los Ayacuchos","30":"Bodas reales","31":"Las tormentas del 48","32":"Narváez","33":"Los duendes de la camarilla","34":"La revolución de julio","35":"O'Donnell","36":"Aita Tettauen","37":"Carlos VI en la Rápita","38":"La vuelta al mundo en la Numancia","39":"Prim","40":"La de los tristes destinos","41":"España sin rey","42":"España trágica","43":"Amadeo I","44":"La Primera República","45":"De Cartago a Sagunto","46":"Cánovas"}]};
+const SAGA_ALIAS={"empireo":"Alas de sangre","valentina redondo":"Puerto escondido","libros del puerto escondido":"Puerto escondido","detective porter":"El cuarto mono","antonia scott":"Reina Roja","antonia scott & jon gutierrez":"Reina Roja","inspector hector salgado":"Inspector Salgado"};
+// Colecciones de editorial que algunos archivos traen apuntadas como si fueran una saga
+const NO_SAGA=/\b(ancora|delfin|bolsillo|booket|debolsillo|ediciones|editorial|coleccion|palabra|documentos|gran angular|biblioteca|clasicos|novela historica|autores espanoles|andanzas|narrativa|best ?seller|100xuno|nº)\b/;
+const sagaCore=t=>norm(t).replace(/[^a-z0-9ñ& ]/g,' ').split(/\s+/).filter(w=>w&&!/^(la|el|los|las|de|del|una?|trilogia|bilogia|tetralogia|saga|serie)$/.test(w)).join(' ');
+const sagaNum=o=>{o=String(o??'').trim();return/^precuela$/i.test(o)||/^0(\.0+)?$/.test(o)?'Precuela':/^\d{1,2}([.,]\d)?$/.test(o)?o.replace(',','.').replace(/^0+(?=\d)/,'').replace(/\.0$/,''):'';};
+function sagaKnown(titulo,autor){
+  if(!autor)return null;const k=bookKey({titulo});
+  for(const s in SAGA_TOMOS){const[a,t]=SAGA_TOMOS[s];if(!sameAuthor({autor:a},{autor}))continue;
+    for(const n in t){const v=bookKey({titulo:t[n]});if(k===v||k.startsWith(bookKey({titulo:s})+' ')&&k.endsWith(' '+v))return{saga:s,orden:n};}}
+  return null;
+}
+// El nombre que ya usáis para esa saga («Trilogía de Trajano» → «Trajano»)
+function sagaMine(saga,autor){
+  const al=SAGA_ALIAS[norm(saga).replace(/^(la |el |los )?(trilogia |saga |serie )?/,'')],c=sagaCore(saga);if(!c)return'';
+  const b=books.find(b=>b.coleccion&&sameAuthor(b,{autor})&&(b.coleccion===al||sagaCore(b.coleccion)===c));return b?b.coleccion:'';
+}
+const sagaTaken=(saga,orden,titulo)=>books.some(b=>b.coleccion===saga&&b.coleccion_orden===orden&&isOwned(b)&&bookKey(b)!==bookKey({titulo}));
+function putSaga(b){const k=!b.coleccion&&sagaKnown(b.titulo,b.autor);if(k){b.coleccion=k.saga;b.coleccion_orden=k.orden;}}
+// Lo seguro se apunta; lo que solo parece, se pregunta (x.ask); si no hay nada, se queda sin saga.
+function setSaga(x){
+  const ms=String(x.saga||'').trim(),mo=sagaNum(x.orden),b=findEpubBook(x);x.saga='';x.orden='';x.look=false;delete x.ask;
+  if(b){if(b.coleccion){x.saga=b.coleccion;x.orden=b.coleccion_orden||'';return;}if(isOwned(b))return;}
+  const k=sagaKnown(x.titulo,x.autor);if(k){x.saga=k.saga;x.orden=k.orden;return;}
+  if(ms&&mo&&!NO_SAGA.test(norm(ms))){
+    const mine=sagaMine(ms,x.autor);
+    if(mine&&!sagaTaken(mine,mo,x.titulo)){x.saga=mine;x.orden=mo;return;}
+    if(!mine){x.ask={saga:ms,orden:mo};return;}
+  }
+  x.look=true;
+}
+async function lookSagas(list){
+  const l=list.filter(x=>x.look);if(!l.length||!getGeminiKey())return;
+  try{
+    const t=await callGemini([{text:'Estos son libros (número|título|autor):\n'+l.map((x,i)=>`${i}|${x.titulo}|${x.autor}`).join('\n')+'\n\nDi cuáles son un tomo de una saga o serie de novelas y qué número tienen en ella. No cuentes las colecciones de una editorial. Si no estás seguro, no lo incluyas. Usa el nombre de la saga en español. Para una precuela usa el número 0. Responde SOLO con JSON: [{"i":0,"saga":"...","orden":"1"}]. Si no hay ninguno, [].'}]);
+    const r=JSON.parse(String(t).replace(/```json|```/g,'').trim());
+    for(const y of Array.isArray(r)?r:[]){const x=l[y?.i],o=sagaNum(y?.orden),s=String(y?.saga||'').trim();if(!x||!o||!s||s.length>80||NO_SAGA.test(norm(s)))continue;
+      const n=sagaMine(s,x.autor)||s;if(!sagaTaken(n,o,x.titulo))x.ask={saga:n,orden:o};}
+  }catch(e){} // sin IA o sin conexión: se guarda sin saga, como hasta ahora
+}
+async function sortSagas(list){list.forEach(setSaga);await lookSagas(list);return list;}
 function findEpubBook(x){
   const ks=[...new Set([x.titulo,x.completo].filter(Boolean).map(t=>bookKey({titulo:t})))];
   const c=books.filter(b=>ks.includes(bookKey(b))&&sameAuthor({autor:x.autor},b));
@@ -3992,13 +4038,14 @@ function canonAuthor(list){
 const okTitle=t=>t&&t.length>1&&t.length<130&&!/_|\.epub|\.pdf|www\.|https?:|desconocid|unknown|sin t[ií]tulo|untitled/i.test(t)&&!(t.length>6&&t===t.toUpperCase()&&/\p{L}{3}/u.test(t));
 // Un libro con archivo: si era deseo ya lo tenéis; si lo teníais en papel, pasa a «ambos».
 function ownDigital(b){
-  if(!isOwned(b)){b.pendiente_lista=false;b.formato='digital';saveBookOv(b);['m','j'].forEach(u=>{if(ov[b.id]?.[u]?.status==='wish')setOv(b.id,u,{status:'unread'});});}
+  if(!isOwned(b)){b.pendiente_lista=false;b.formato='digital';putSaga(b);saveBookOv(b);['m','j'].forEach(u=>{if(ov[b.id]?.[u]?.status==='wish')setOv(b.id,u,{status:'unread'});});}
   else if(b.formato==='fisico'){b.formato='ambos';saveBookOv(b);}
 }
 let _epId=0;
 function addFromEpub(x){
   const id=_epId=Math.max(Date.now(),_epId+1);
-  const nb={id,added:id,autor:x.autor,titulo:x.titulo,leido_manuel:false,leido_mj:false,formato:'digital',coleccion:x.saga||null,coleccion_orden:x.orden||null,pendiente_lista:false};
+  const nb={id,added:id,autor:x.autor,titulo:x.titulo,leido_manuel:false,leido_mj:false,formato:'digital',coleccion:x.saga||null,coleccion_orden:sagaNum(x.orden)||null,pendiente_lista:false};
+  putSaga(nb);
   books.unshift(nb);saveBookOv(nb);
   const g=gbCache[id]={t:id};if(x.syn)g.syn=synCache[id]=cleanSyn(x.syn);if(x.isbn)g.isbn=x.isbn;
   return nb;
@@ -4020,11 +4067,14 @@ async function bringBooks(){
     const ok=[];
     for(const f of r.nuevos){
       if(linked.has(f.id))continue;
-      const x={id:f.id,nombre:f.nombre,titulo:(f.titulo||'').trim(),autor:canonAuthor(f.autores),saga:f.saga||'',orden:String(f.orden||'').replace(/\.0+$/,''),syn:f.sinopsis||'',isbn:f.isbn||''};
-      if(!x.orden)x.saga='';
+      const x={id:f.id,nombre:f.nombre,titulo:(f.titulo||'').trim(),autor:canonAuthor(f.autores),saga:f.saga||'',orden:String(f.orden||''),syn:f.sinopsis||'',isbn:f.isbn||''};
       okTitle(x.titulo)&&okTitle(x.autor)?ok.push(x):_dr.rev.push(x);
     }
-    if(ok.length){say(`Guardando ${ok.length} ${ok.length===1?'libro':'libros'}…`);await saveNew(ok);}
+    if(ok.length){
+      say('Mirando si son de alguna saga…');await sortSagas(ok);
+      const go=ok.filter(x=>!x.ask);_dr.rev.push(...ok.filter(x=>x.ask));
+      if(go.length){say(`Guardando ${go.length} ${go.length===1?'libro':'libros'}…`);await saveNew(go);}
+    }
   }catch(e){_dr.fail=e.message;}
   _dr.busy=false;finishBring();
 }
@@ -4037,7 +4087,7 @@ async function saveNew(list){
   const go=[];
   for(const x of list){const b=findEpubBook(x);if(b&&getEpub(b.id))_dr.dup.push(x.titulo);else{if(b&&isOwned(b)){x.autor=b.autor||x.autor;x.titulo=b.titulo;}go.push(x);}}
   if(!go.length)return;
-  const r=await drive('guardar',{libros:go.map(({id,titulo,autor,saga,orden})=>({id,titulo,autor,saga,orden}))});
+  const r=await drive('guardar',{libros:go.map(({id,titulo,autor,saga,orden})=>({id,titulo,autor,saga,orden:orden==='Precuela'?'0':orden}))});
   for(const y of r.libros||[]){const x=go.find(g=>g.id===y.id);if(!x)continue;
     if(y.ok)place(x,y.id);else if(y.repetido)_dr.dup.push(x.titulo);else _dr.err.push(`${x.titulo}: ${y.error}`);}
 }
@@ -4046,22 +4096,24 @@ function finishBring(){
   const d=_dr,n=d.add.length,li=a=>`<ul>${a.slice(0,12).map(t=>`<li>${esc(t)}</li>`).join('')}${a.length>12?`<li>y ${a.length-12} más</li>`:''}</ul>`;
   const p=[];
   if(d.fail)p.push(`⚠️ ${esc(d.fail)}`);
-  if(n)p.push(`📚 ${n===1?'1 libro añadido':n+' libros añadidos'}${li(d.add.map(b=>b.titulo))}`);
+  if(n)p.push(`📚 ${n===1?'1 libro añadido':n+' libros añadidos'}${li(d.add.map(b=>b.titulo+(b.coleccion?` · ${b.coleccion} ${b.coleccion_orden||''}`:'')))}`);
   if(d.own.length)p.push(`⭐ Eran deseos y ya los tenéis${li(d.own)}`);
   if(d.dup.length)p.push(`Ya los teníais, los dejo donde están${li(d.dup)}`);
   if(d.err.length)p.push(`⚠️ No he podido guardar${li(d.err)}`);
   if(d.left)p.push(`Quedan ${d.left} más. Vuelve a pulsar para seguir.`);
   if(!p.length&&!d.rev.length)p.push('No hay libros nuevos. Déjalos en la carpeta «Nuevos» de Drive y vuelve a pulsar.');
-  if(d.rev.length)p.push(d.rev.length===1?'Este archivo no dice bien su título o su autor. Complétalo:':'Estos archivos no dicen bien su título o su autor. Complétalos:');
-  ensureSheet('ov-drive','Traer libros nuevos').innerHTML=p.map(t=>`<div class="dr-n">${t}</div>`).join('')+d.rev.map((x,i)=>`<form class="dr-f" onsubmit="event.preventDefault();saveReview(${i},this)"><small>${esc(x.nombre)}</small>
+  const nt=d.rev.filter(x=>!x.ask).length;d.rev.sort((a,b)=>!!b.ask-!!a.ask);
+  const ntMsg=nt?`<div class="dr-n">${nt===1?'Este archivo no dice bien su título o su autor. Complétalo:':'Estos archivos no dicen bien su título o su autor. Complétalos:'}</div>`:'';
+  ensureSheet('ov-drive','Traer libros nuevos').innerHTML=p.map(t=>`<div class="dr-n">${t}</div>`).join('')+d.rev.map((x,i)=>x.ask?`<form class="dr-f" onsubmit="event.preventDefault();saveReview(${i},this,true)"><div class="dr-q">¿<b>${esc(x.titulo)}</b>, de ${esc(x.autor)}, es ${x.ask.orden==='Precuela'?'la precuela':'el '+esc(x.ask.orden)} de la saga <b>${esc(x.ask.saga)}</b>?</div><div class="dr-b"><button class="btn btn-p">Sí</button><button type="button" class="btn btn-s btn-no" onclick="saveReview(${i},this.form,false)">No, guárdalo sin saga</button></div></form>`:`${i===d.rev.length-nt?ntMsg:''}<form class="dr-f" onsubmit="event.preventDefault();saveReview(${i},this)"><small>${esc(x.nombre)}</small>
     <input class="fin" name="t" aria-label="Título" placeholder="Título" required value="${esc(x.titulo)}"><input class="fin" name="a" aria-label="Autor" placeholder="Autor" required value="${esc(x.autor)}"><button class="btn btn-p" style="width:100%">Guardar</button></form>`).join('');
   d.add.filter(b=>covCache[b.id]===undefined).reduce((q,b)=>q.then(()=>fetchData(b)).then(()=>{shareMeta(b.id);refreshOpenDetail(b.id);}).catch(()=>{}),Promise.resolve()).then(()=>n&&rerenderCurrent());
 }
-async function saveReview(i,f){
+async function saveReview(i,f,yes){
   const x=_dr.rev[i];if(!x||_dr.busy)return;
-  const b=f.querySelector('button');b.disabled=true;b.textContent='Guardando…';
-  x.titulo=f.t.value.trim();x.autor=canonAuthor([f.a.value.trim()]);
+  f.querySelectorAll('button').forEach(b=>b.disabled=true);f.querySelector(yes===false?'.btn-no':'.btn-p').textContent='Guardando…';
   _dr={..._dr,busy:true,fail:'',add:[],own:[],dup:[],err:[]};
+  if(x.ask){if(yes){x.saga=x.ask.saga;x.orden=x.ask.orden;}}
+  else{x.titulo=f.t.value.trim();x.autor=canonAuthor([f.a.value.trim()]);await sortSagas([x]);if(x.ask){_dr.busy=false;finishBring();return;}}
   let done=true;try{await saveNew([x]);}catch(e){_dr.fail=e.message;done=false;}
   if(done&&!_dr.err.length)_dr.rev.splice(i,1);
   _dr.busy=false;finishBring();
